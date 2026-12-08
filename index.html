@@ -762,7 +762,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
   for(const d of days){const W=d.w,lab=wxLabel(W);d.weather=lab;d.icon=wxIconKey(W);d.tmax=W?.tmax;d.tmin=W?.tmin;d.src=W?.src;
    const f=wxFit(W);d.fit=f.fit;
    if(d.off){d.title='Volno';continue}
-   if(!d.items.length&&!d.fix.length){d.title=d.day===1?'Příjezd a zabydlení':d.day===N?'Odjezd':'Volný den';d.plan=d.day===1||d.day===N?'Lehký den na cestu a procházku po okolí ubytování.':(W&&W.tmax>=22?'Den na odpočinek, koupání nebo procházku po okolí.':'Den na odpočinek, kavárnu nebo procházku po okolí.');d.fit_why=W?`${lab} – den bez programu.`:'';continue}
+   if(!d.items.length&&!d.fix.length){d.title=d.day===1?'Příjezd a zabydlení':d.day===N?'Odjezd':'Volný den';d.plan=d.day===1||d.day===N?'Lehký den na cestu a procházku po okolí ubytování.':(W&&W.tmax>=22?'Den na odpočinek, koupání nebo procházku po okolí.':'Den na odpočinek, kavárnu nebo procházku po okolí. Pro otužilce i koupání – voda je ale studená, jen na pár minut, nikdy ne sami a s teplým oblečením po ruce.');d.fit_why=W?`${lab} – den bez programu.`:'';continue}
    if(!d.items.length){d.title=d.fix.map(x=>x.text).join(', ');d.plan='Den s vaším vlastním programem, zbytek dne volno.';d.fit_why=W?`${lab}.`:'';continue}
    // pořadí: nejbližší soused od ubytování
    const ord=[];let cur=addr,rest=d.items.slice();while(rest.length){rest.sort((a,b)=>hav(cur,a)-hav(cur,b));cur=rest.shift();ord.push(cur)}
