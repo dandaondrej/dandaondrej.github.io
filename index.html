@@ -131,6 +131,10 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
    </label>
 
    <fieldset id="catBox"><legend>Co vás zajímá</legend><div class="chips" id="cats"></div></fieldset>
+   <div class="hikebox" id="gastroBox" hidden>
+    <fieldset><legend>Restaurace: cenová úroveň</legend><div class="chips" id="gPrice"></div><span class="mut small">Nic nevybráno = všechny ceny.</span></fieldset>
+    <fieldset><legend>Michelin</legend><div class="chips" id="gMich"></div></fieldset>
+   </div>
 
    <div class="hikebox" id="hikeBox" hidden>
     <fieldset><legend>Délka trasy</legend><div class="chips" id="hLen"></div></fieldset>
@@ -428,6 +432,13 @@ $('cats').innerHTML=CATS.filter(c=>c[0]!=='turistika').map(c=>chip('cat',c[0],c[
 $('hLen').innerHTML=[['5','do 5 km'],['10','5–10 km'],['15','10–15 km'],['25','15–25 km']].map((x,i)=>chip('hlen',x[0],x[1],'checkbox',null,i===1||i===2)).join('');
 $('hDiff').innerHTML=[['1','Lehká'],['2','Střední'],['3','Náročná']].map((x,i)=>chip('hdiff',x[0],x[1],'checkbox',null,i<2)).join('');
 $('hWho').innerHTML=[['bez','Bez dětí'],['deti','S dětmi'],['kocarek','S kočárkem']].map((x,i)=>chip('hwho',x[0],x[1],'radio',null,i===0)).join('');
+$('gPrice').innerHTML=[['1','€ levné'],['2','€€ střední'],['3','€€€ dražší'],['4','€€€€ luxusní']].map(x=>chip('gprice',x[0],x[1],'checkbox')).join('');
+$('gMich').innerHTML=[['all','Všechny restaurace'],['only','Jen s hvězdou Michelin'],['no','Bez Michelinu']].map((x,i)=>chip('gmich',x[0],x[1],'radio',null,i===0)).join('');
+const gf=store.get('gfilter',null);if(gf){document.querySelectorAll('input[name=gprice]').forEach(i=>i.checked=(gf.price||[]).includes(i.value));const m=document.querySelector(`input[name=gmich][value="${gf.mich||'all'}"]`);if(m)m.checked=true}
+const gFilt=()=>({price:vals('gprice').map(Number),mich:(vals('gmich')[0]||'all')});
+const syncGastro=()=>{$('gastroBox').hidden=!vals('cat').includes('gastro')};syncGastro();
+$('cats').addEventListener('change',syncGastro);
+$('gastroBox').addEventListener('change',()=>{store.set('gfilter',gFilt());try{render()}catch(e){}});
 $('oCat').innerHTML=CATS.map(c=>`<option value="${c[0]}"${c[0]==='atrakce'?' selected':''}>${c[1]}</option>`).join('');
 const savedForm=store.get('form',null);
 if(savedForm)for(const k of ['days','arrive','radius','who','count'])if(savedForm[k]!=null&&$(k))$(k).value=savedForm[k];
@@ -497,7 +508,8 @@ function focusCard(id){document.querySelectorAll('.card.hl').forEach(c=>c.classL
 const ownFits=o=>mode==='hike'?o.category==='turistika':o.category!=='turistika';
 function getIt(id){return id[0]==='o'?own[+id.slice(1)]:R().items[+id.slice(1)]}
 function visible(){const S=R();let v=S.items.slice(0,S.shown).map((it,i)=>({it,id:'r'+i,n:String(i+1)})).concat(own.map((it,k)=>({it,id:'o'+k,n:'V',own:true})).filter(x=>ownFits(x.it)));
- if(catFilter.size)v=v.filter(x=>catFilter.has(x.it.category));const so=$('sort').value;const fin=a=>{let k=0;for(const x of a)if(!x.own)x.n=String(++k);return a};
+ if(catFilter.size)v=v.filter(x=>catFilter.has(x.it.category));
+ {const g=gFilt();if(g.price.length||g.mich!=='all')v=v.filter(x=>{const it=x.it;if(it.category!=='gastro'||x.own)return true;if(g.mich==='only'&&!it.michelin)return false;if(g.mich==='no'&&it.michelin)return false;if(g.price.length){const p=it.priceLv||(it.michelin?(it.michelin>=2?4:3):0);if(!g.price.includes(p))return false}return true})}const so=$('sort').value;const fin=a=>{let k=0;for(const x of a)if(!x.own)x.n=String(++k);return a};
  v.sort((a,b)=>so==='dist'?(a.it.car?.km??a.it.air??999)-(b.it.car?.km??b.it.air??999):so==='cat'?String(a.it.category).localeCompare(b.it.category):(b.own?1:0)-(a.own?1:0)||(b.it.score||0)-(a.it.score||0));return fin(v)}
 const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const isFav=it=>favs.some(f=>f.key===it.key);
@@ -591,11 +603,12 @@ const GPRICE={PRICE_LEVEL_FREE:'zdarma',PRICE_LEVEL_INEXPENSIVE:'€ levné',PRI
 const GINDOOR={gastro:1,vino:1,kultura:1,destive:1};
 let gFail='';
 async function gSearch(cat,rad){const r=Math.min(cat==='gastro'?Math.min(rad,20):rad,50);const dLat=r/111,dLng=r/(111*Math.cos(addr.lat*Math.PI/180));
- const body={textQuery:GQ[cat],languageCode:'cs',maxResultCount:20,locationRestriction:{rectangle:{low:{latitude:addr.lat-dLat,longitude:addr.lng-dLng},high:{latitude:addr.lat+dLat,longitude:addr.lng+dLng}}}};
+ const gq=cat==='gastro'?gFilt():null;const PL=['','PRICE_LEVEL_INEXPENSIVE','PRICE_LEVEL_MODERATE','PRICE_LEVEL_EXPENSIVE','PRICE_LEVEL_VERY_EXPENSIVE'];
+ const body={textQuery:gq&&gq.mich==='only'?'michelin star restaurants':gq&&gq.price.length&&Math.min(...gq.price)>=3?'fine dining restaurants':GQ[cat],...(gq&&gq.price.length?{priceLevels:gq.price.map(n=>PL[n])}:{}),languageCode:'cs',maxResultCount:20,locationRestriction:{rectangle:{low:{latitude:addr.lat-dLat,longitude:addr.lng-dLng},high:{latitude:addr.lat+dLat,longitude:addr.lng+dLng}}}};
  const res=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.id,places.displayName,places.location,places.rating,places.userRatingCount,places.priceLevel,places.primaryTypeDisplayName,places.photos,places.googleMapsUri,places.websiteUri,places.businessStatus'},body:JSON.stringify(body)});
  const jj=await res.json().catch(()=>({}));if(!res.ok){gFail=jj?.error?.message||('HTTP '+res.status);throw new Error(gFail)}
  return (jj.places||[]).filter(p=>p.location&&p.displayName?.text&&p.businessStatus!=='CLOSED_PERMANENTLY').map(p=>{const lat=p.location.latitude,lng=p.location.longitude;const air=hav(addr,{lat,lng});if(air>rad)return null;const ph=p.photos?.[0];
-  return{key:'g/'+p.id,gid:p.id,name:p.displayName.text,category:cat,lat,lng,air,rating:p.rating||0,ratingN:p.userRatingCount||0,price:GPRICE[p.priceLevel]||'',kind:p.primaryTypeDisplayName?.text||'',gphoto:ph?.name||'',gphotoBy:ph?.authorAttributions?.[0]?.displayName||'',gmaps:p.googleMapsUri||'',web:p.websiteUri||'',src:'google',
+  return{key:'g/'+p.id,gid:p.id,name:p.displayName.text,category:cat,lat,lng,air,rating:p.rating||0,ratingN:p.userRatingCount||0,price:GPRICE[p.priceLevel]||'',priceLv:({PRICE_LEVEL_INEXPENSIVE:1,PRICE_LEVEL_MODERATE:2,PRICE_LEVEL_EXPENSIVE:3,PRICE_LEVEL_VERY_EXPENSIVE:4})[p.priceLevel]||0,kind:p.primaryTypeDisplayName?.text||'',gphoto:ph?.name||'',gphotoBy:ph?.authorAttributions?.[0]?.displayName||'',gmaps:p.googleMapsUri||'',web:p.websiteUri||'',src:'google',
    score:(p.rating||3.8)*2.2+Math.log2((p.userRatingCount||0)+1)*0.7-air/40,indoor:!!GINDOOR[cat],visit:VISIT[cat]||90,place:''}}).filter(Boolean)}
 const gPhotoUrl=n=>GKEY&&n?`https://places.googleapis.com/v1/${n}/media?maxWidthPx=800&key=${encodeURIComponent(GKEY)}`:'';
 async function gTiles(){if(!GKEY)return null;try{const r=await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'roadmap',language:'cs-CZ',region:'CZ'})});if(!r.ok)return null;const s=await r.json();return s.session||null}catch(e){return null}}
