@@ -74,6 +74,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .range{display:flex;align-items:center;gap:12px}.range input{flex:1;accent-color:var(--deep)}
 .range output{font-weight:800;min-width:64px;text-align:right;white-space:nowrap}
 .hikebox{background:var(--panel);border-radius:14px;padding:16px;display:grid;gap:16px}
+.gorow{display:flex;flex-wrap:wrap;gap:10px}.gorow .go{flex:1 1 200px}
 .go{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:52px;font-weight:800;font-size:18px;cursor:pointer;padding:0 22px}
 .go:disabled{opacity:.6;cursor:wait}
 .ghost{background:transparent;border:2px solid var(--deep);color:var(--ink);border-radius:12px;min-height:46px;padding:8px 18px;font-weight:800;cursor:pointer}
@@ -140,7 +141,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
    <label class="f" hidden><span id="countLbl">Kolik tipů najednou</span>
     <select id="count"><option>8</option><option selected>12</option><option>20</option></select>
    </label>
-   <button class="go" id="go" type="submit">Najít výlety</button>
+   <div class="gorow"><button class="go" id="go" type="submit">Najít výlety</button><button class="ghost" id="clearBtn" type="button">Vymazat hledání</button></div>
   </form>
 
   <div class="mapbox">
@@ -529,7 +530,7 @@ function renderFavs(){$('favs').innerHTML=favs.length?favs.map((f,i)=>`<span cla
 
 // ---------- vyhledávání výletů (Overpass) ----------
 function setStatus(t,err,p){const s=$('status');s.textContent=t;s.classList.toggle('err',!!err);$('prog').hidden=p==null;if(p!=null)$('prog').firstElementChild.style.width=Math.round(p*100)+'%'}
-async function overpass(q){let last;for(const url of API.overpass){try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},20000);if(j&&Array.isArray(j.elements))return j;throw new Error('bad')}catch(e){last=e}}throw last}
+async function overpass(q,start=0,to=20000){let last;const L=API.overpass;for(let k=0;k<L.length;k++){const url=L[(start+k)%L.length];try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},to);if(j&&Array.isArray(j.elements))return j;throw new Error('bad')}catch(e){last=e}}throw last}
 function center(el){if(el.type==='node')return{lat:el.lat,lng:el.lon};if(el.center)return{lat:el.center.lat,lng:el.center.lon};if(el.bounds)return{lat:(el.bounds.minlat+el.bounds.maxlat)/2,lng:(el.bounds.minlon+el.bounds.maxlon)/2};return null}
 function fromTags(el,cat){const t=el.tags||{};const c=center(el);if(!c)return null;
  const name=t['name:cs']||t.name;const air=addr?hav(addr,c):0;
@@ -573,8 +574,11 @@ async function searchTrips(){const cats=vals('cat');if($('who').value==='deti'&&
  const rad=+$('radius').value;const all=[];let wdOk=0;
  const osmC=cats.filter(c=>OSMCATS.includes(c));
  const osm=osmC.length?(async()=>{const A=`(around:${rad*1000},${addr.lat},${addr.lng})`,G=`(around:${Math.min(rad,15)*1000},${addr.lat},${addr.lng})`,W=rad>25?'["wikidata"]':'';
-  let q='[out:json][timeout:25];\n';for(const c of osmC){q+=`make cat name="${c}";out;\n(${Q[c].map(s=>s.replace('{A}',A).replace('{G}',G).replace('{W}',W)).join('')});out tags center 80;\n`}
-  const j=await overpass(q);const res=[];let cur=null;for(const el of j.elements||[]){if(el.type==='cat'){cur=el.tags.name;continue}if(!cur||!el.tags?.name)continue;const it=fromTags(el,cur);if(it&&it.name)res.push(it)}return res})():null;
+  const res=[];const failed=[];
+  await Promise.all(osmC.map(async(c,i)=>{const q=`[out:json][timeout:20];(${Q[c].map(s=>s.replace('{A}',A).replace('{G}',G).replace('{W}',W)).join('')});out tags center 80;`;
+   let j=null;for(let t=0;t<2&&!j;t++){try{j=await overpass(q,i+t,16000)}catch(e){if(t===0)await new Promise(r=>setTimeout(r,1500))}}
+   if(!j){failed.push(c);return}for(const el of j.elements||[]){if(!el.tags?.name)continue;const it=fromTags(el,c);if(it&&it.name)res.push(it)}}));
+  if(failed.length===osmC.length)throw new Error('osm down');res.failed=failed;return res})():null;
  osm?.catch(()=>{});
  setStatus('Hledáme to nejlepší z okolí…',false,.15);
  const jobs=cats.filter(c=>WDC[c]?.length).map(c=>()=>wdq(c,rad));if(cats.includes('gastro'))jobs.push(()=>michelinWD(rad));
@@ -667,12 +671,14 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
   setStatus('Vybíráme ty nejhezčí fotky…',false,.8);for(const it of shownNow())if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(shownNow());render();save();
   let extra='';
   if(res.osm){setStatus(`Ještě dohledáváme: ${res.osmC.map(c=>CAT[c].l.toLowerCase()).join(', ')}…`,false,.9);
-   try{const more=await res.osm;if(more.length){const before=S.shown;S.items=interleave(S.items.concat(more),res.cats);S.shown=Math.min(S.items.length,before+Math.min(more.length,Math.ceil(+$('count').value/2)));
+   try{const more=await res.osm;if(more.failed?.length)extra=` Část míst se teď nepodařilo načíst (${more.failed.map(c=>CAT[c].l).join(', ')}). Zkuste hledání za chvíli zopakovat.`;if(more.length){const before=S.shown;S.items=interleave(S.items.concat(more),res.cats);S.shown=Math.min(S.items.length,before+Math.min(more.length,Math.ceil(+$('count').value/2)));
      await osrmTable(shownNow());await photos(shownNow());render();save()}}
    catch(e){extra=` Služba OpenStreetMap je teď přetížená, chybí: ${res.osmC.map(c=>CAT[c].l).join(', ')}. Zkuste hledání za chvíli zopakovat.`}}
   done(extra)}
  catch(err){setStatus(mode==='hike'?'Služba turistických tras (OpenStreetMap) je teď přetížená. Zkuste to za pár minut, případně s menším dosahem.':'Vyhledávací služby teď neodpovídají. Zkuste to za chvíli.',true)}
  finally{busy=false;$('go').disabled=false;ldStop('loading')}});
+
+$('clearBtn').onclick=()=>{if(busy)return;RES[mode]={items:[],shown:0};store.set('res-'+mode,RES[mode]);catFilter.clear();addr=null;store.set('addr',null);$('loc').value='';showAddr();setStatus('');render();flowState();$('loc').focus();toast('Hledání vymazáno. Vybrané výlety v plánu zůstaly.')};
 
 // ---------- vlastní tipy ----------
 function renderOwn(){if(own.length)$('ownBox').open=true;$('ownList').innerHTML=own.length?own.map((o,k)=>`<div class="own"><span class="dot" style="background:${(CAT[o.category]||{c:'#888'}).c}"></span><div><b>${esc(o.name)}</b>${esc([o.place,CAT[o.category]?.l,carOf(o)?carOf(o).km+' km':''].filter(Boolean).join(' · '))}</div><button data-orm="${k}" aria-label="Odebrat tip">×</button></div>`).join(''):'<p class="small mut">Zatím žádné vlastní tipy.</p>';
