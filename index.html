@@ -727,7 +727,7 @@ $('conceptList')?.addEventListener('click',e=>{const l=e.target.closest('[data-l
 $('saveConcept')?.addEventListener('click',()=>{if(!saveConcept())toast('Zatím není co uložit. Zadejte adresu nebo vyberte výlety.')});
 $('clearBtn').onclick=()=>{if(busy)return;const saved=saveConcept(true);
  for(const m of ['trips','hike']){RES[m]={items:[],shown:0};store.set('res-'+m,RES[m])}catFilter.clear();
- addr=null;store.set('addr',null);$('loc').value='';showAddr();favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);
+ addr=null;store.set('addr',null);$('loc').value='';showAddr();radCircle?.remove();radCircle=null;favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);
  setStatus('');render();renderDays();renderClimate();renderPlan();renderFavs();try{renderWeather()}catch(e){}flowState();$('loc').focus();
  toast(saved?`Vymazáno. Předchozí výběr je uložený v konceptech jako „${saved}“.`:'Vymazáno, můžete začít znovu.')};
 renderConcepts();
