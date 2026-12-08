@@ -55,10 +55,11 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <style>
 .flow{position:sticky;top:0;z-index:1500;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .flowin{display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
-.fs{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);padding:6px 14px 6px 6px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;min-height:44px}
+.fs{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);padding:6px 14px 6px 6px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;min-height:44px}
 .fs:hover{background:var(--panel)}.fs i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800}
 .fs.done i{background:var(--deep);color:#fff}.fs small{display:inline-block;margin-left:6px;background:var(--sun);color:#10262c;border-radius:999px;padding:0 8px;font-size:12px}
 .fs small:empty{display:none}
+@media (max-width:640px){.fs{padding-right:10px;font-size:13px}.fs span{max-width:none}}
 html{scroll-padding-top:70px}
 .main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
@@ -818,9 +819,9 @@ async function gEvSearch(q,rad){const r=Math.min(rad,35);const dLat=r/111,dLng=r
 const DOWCZ=['neděli','pondělí','úterý','středu','čtvrtek','pátek','sobotu'];
 const hm=(h,m)=>`${h}:${String(m||0).padStart(2,'0')}`;
 async function evMarkets(dates,rad){if(!GKEY)return[];const seen=new Set();const out=[];
- for(const q of ['weekly market','farmers market','marché provençal']){let ps=[];try{ps=await gEvSearch(q,rad)}catch(e){continue}
+ for(const q of ['weekly market','farmers market','marché','market hall']){let ps=[];try{ps=await gEvSearch(q,rad)}catch(e){continue}
   for(const p of ps){if(seen.has(p.id)||!p.location)continue;seen.add(p.id);const nm=p.displayName?.text||'';if(!/market|marché|mercato|mercado|markt|trh|tržnice|halles/i.test(nm+' '+(p.primaryType||'')))continue;
-   const per=p.regularOpeningHours?.periods||[];const days=[...new Set(per.map(x=>x.open?.day).filter(x=>x!=null))];if(!days.length||days.length>4)continue;
+   const per=p.regularOpeningHours?.periods||[];const days=[...new Set(per.map(x=>x.open?.day).filter(x=>x!=null))];if(!days.length||days.length>6)continue;
    const md=dates.filter(d=>days.includes(new Date(d+'T12:00').getDay()));if(!md.length)continue;
    const pp=per.find(x=>x.open);const time=pp?`${hm(pp.open.hour,pp.open.minute)}${pp.close?'–'+hm(pp.close.hour,pp.close.minute):''}`:'';
    const air=hav(addr,{lat:p.location.latitude,lng:p.location.longitude});
