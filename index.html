@@ -497,7 +497,7 @@ function card({it,id,n,own:isOwn}){const c=CAT[it.category]||{l:'Tip',c:'#888'};
   <div class="cb">
   <div class="chead"><span class="num" style="background:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}">${starSvg}${isFav(it)?'V plánu':'Do plánu'}</button></div>
   <div class="where">${isOwn?'<span class="ownbadge">Vlastní tip</span>':''}<span class="tag" style="background:${c.c}">${esc(c.l)}</span> ${esc(it.place||'')}${dirTxt(it)?' · na '+dirTxt(it):''}${car?` · <b>autem ${car.est?'cca ':''}${car.km} km · ${fmtMin(car.min)}</b>`:''}</div>
-  ${it.desc?`<p>${esc(it.desc)}</p>`:it.note?'':`<p class="mut small">${esc(it.kind?it.kind[0].toUpperCase()+it.kind.slice(1):'')}${it.wdDesc?' – '+esc(it.wdDesc):''}</p>`}
+  ${it.desc?`<p>${esc(it.desc)}</p>`:it.note?'':`<p class="mut small">${esc(it.kind?it.kind[0].toUpperCase()+it.kind.slice(1):'')}${it.wdDesc&&it.wdDesc.toLowerCase()!==(it.kind||'').toLowerCase()?' – '+esc(it.wdDesc):''}</p>`}
   ${it.note?`<p class="tip"><b>Poznámka:</b> ${esc(it.note)}</p>`:''}
   ${meta.length?`<dl class="meta">${meta.map(m=>`<div><dt>${m[0]}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>`:''}
   <p class="small"><span class="wxi ${it.indoor?'in':''}">${it.indoor?'I za deště':'Za hezkého počasí'}</span>${h&&h.kids?' · <b>vhodné pro děti</b>':''}${h&&h.stroller?' · pravděpodobně i s kočárkem':''}</p>
