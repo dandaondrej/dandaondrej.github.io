@@ -428,8 +428,8 @@ function focusCard(id){document.querySelectorAll('.card.hl').forEach(c=>c.classL
 const ownFits=o=>mode==='hike'?o.category==='turistika':o.category!=='turistika';
 function getIt(id){return id[0]==='o'?own[+id.slice(1)]:R().items[+id.slice(1)]}
 function visible(){const S=R();let v=S.items.slice(0,S.shown).map((it,i)=>({it,id:'r'+i,n:String(i+1)})).concat(own.map((it,k)=>({it,id:'o'+k,n:'V',own:true})).filter(x=>ownFits(x.it)));
- if(catFilter.size)v=v.filter(x=>catFilter.has(x.it.category));const so=$('sort').value;
- v.sort((a,b)=>so==='dist'?(a.it.car?.km??a.it.air??999)-(b.it.car?.km??b.it.air??999):so==='cat'?String(a.it.category).localeCompare(b.it.category):(b.own?1:0)-(a.own?1:0)||(b.it.score||0)-(a.it.score||0));return v}
+ if(catFilter.size)v=v.filter(x=>catFilter.has(x.it.category));const so=$('sort').value;const fin=a=>{let k=0;for(const x of a)if(!x.own)x.n=String(++k);return a};
+ v.sort((a,b)=>so==='dist'?(a.it.car?.km??a.it.air??999)-(b.it.car?.km??b.it.air??999):so==='cat'?String(a.it.category).localeCompare(b.it.category):(b.own?1:0)-(a.own?1:0)||(b.it.score||0)-(a.it.score||0));return fin(v)}
 const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 const isFav=it=>favs.some(f=>f.key===it.key);
 function dirTxt(it){if(!addr||!Number.isFinite(it.lat))return'';const k=Math.cos(addr.lat*Math.PI/180),dx=(it.lng-addr.lng)*k,dy=it.lat-addr.lat;if(Math.hypot(dx,dy)<.005)return'';return['sever','severovýchod','východ','jihovýchod','jih','jihozápad','západ','severozápad'][Math.round(((Math.atan2(dx,dy)*180/Math.PI+360)%360)/45)%8]}
@@ -464,7 +464,7 @@ function render(){const v=visible(),S=R();
  $('moreBtn').hidden=!(S.shown<S.items.length);$('moreBtn').textContent=`Ukázat další (${S.items.length-S.shown})`;
  drawMarkers();renderFavs();renderOwn()}
 $('sort').onchange=render;
-$('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,S);render()};
+$('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));render();await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render()};
 
 const slim=it=>{const{geom,...rest}=it;return rest};
 function toggleFav(it){if(!it)return;if(isFav(it))favs=favs.filter(f=>f.key!==it.key);else favs.push(slim(it));store.set('favs',favs);render()}
@@ -473,7 +473,7 @@ function renderFavs(){$('favs').innerHTML=favs.length?favs.map((f,i)=>`<span cla
 
 // ---------- vyhledávání výletů (Overpass) ----------
 function setStatus(t,err,p){const s=$('status');s.textContent=t;s.classList.toggle('err',!!err);$('prog').hidden=p==null;if(p!=null)$('prog').firstElementChild.style.width=Math.round(p*100)+'%'}
-async function overpass(q){let last;for(const url of API.overpass){try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},35000);if(j&&Array.isArray(j.elements))return j;throw new Error('bad')}catch(e){last=e}}throw last}
+async function overpass(q){let last;for(const url of API.overpass){try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},20000);if(j&&Array.isArray(j.elements))return j;throw new Error('bad')}catch(e){last=e}}throw last}
 function center(el){if(el.type==='node')return{lat:el.lat,lng:el.lon};if(el.center)return{lat:el.center.lat,lng:el.center.lon};if(el.bounds)return{lat:(el.bounds.minlat+el.bounds.maxlat)/2,lng:(el.bounds.minlon+el.bounds.maxlon)/2};return null}
 function fromTags(el,cat){const t=el.tags||{};const c=center(el);if(!c)return null;
  const name=t['name:cs']||t.name;const air=addr?hav(addr,c):0;
@@ -501,20 +501,19 @@ async function wdq(cat,rad){const cls=WDC[cat];if(!cls?.length)return[];
   const img=b.img?.value?b.img.value.replace(/^http:/,'https:')+'?width=800':'';
   return{key:'wd/'+id,wikidata:id,name,category:cat,lat,lng,air,score:Math.log2(links+1)*1.6+(img?1:0)-air/50,links,kind:b.itemDescription?.value||'',img,indoor:!!INDOOR_CAT[cat]||/museum|muzeum|palác|palace/i.test(b.itemDescription?.value||''),visit:VISIT[cat]||120,place:''}}).filter(Boolean)}
 const OSMCATS=['gastro','vino','vyhlidky','adrenalin','deti','voda'];
-async function searchTrips(){const cats=vals('cat');if(!cats.length){setStatus('Vyberte aspoň jednu kategorii.',true);return}
- const rad=+$('radius').value;const per={};let wdOk=0,osmFail=false;
- setStatus('Hledám zajímavá místa…',false,.1);
- await pool(cats.filter(c=>WDC[c]?.length),3,async c=>{try{per[c]=await wdq(c,rad);wdOk++}catch(e){per[c]=[]}});
+function interleave(list,cats){const per={};const seen=new Set();for(const it of list){const ks=[it.key,it.name.toLowerCase(),it.wikidata&&'wd/'+it.wikidata].filter(Boolean);if(ks.some(x=>seen.has(x)))continue;ks.forEach(x=>seen.add(x));(per[it.category]=per[it.category]||[]).push(it)}
+ for(const c in per)per[c].sort((a,b)=>b.score-a.score);const order=cats.concat(Object.keys(per).filter(c=>!cats.includes(c)));const out=[];for(let k=0;k<200;k++){let any=false;for(const c of order){const it=per[c]?.[k];if(it){out.push(it);any=true}}if(!any)break}return out}
+async function searchTrips(){const cats=vals('cat');if(!cats.length){setStatus('Vyberte aspoň jednu kategorii.',true);return null}
+ const rad=+$('radius').value;const all=[];let wdOk=0;
  const osmC=cats.filter(c=>OSMCATS.includes(c));
- if(osmC.length){setStatus(osmC.includes('gastro')?'Hledám restaurace a další místa…':'Hledám další místa v OpenStreetMap…',false,.35);
-  const A=`(around:${rad*1000},${addr.lat},${addr.lng})`,G=`(around:${Math.min(rad,15)*1000},${addr.lat},${addr.lng})`,W=rad>25?'["wikidata"]':'';
-  let q='[out:json][timeout:30];\n';for(const c of osmC){q+=`make cat name="${c}";out;\n(${Q[c].map(s=>s.replace('{A}',A).replace('{G}',G).replace('{W}',W)).join('')});out tags center 80;\n`}
-  try{const j=await overpass(q);let cur=null;for(const el of j.elements||[]){if(el.type==='cat'){cur=el.tags.name;continue}if(!cur||!el.tags?.name)continue;const it=fromTags(el,cur);if(it&&it.name)(per[cur]=per[cur]||[]).push(it)}}catch(e){osmFail=true}}
- if(!wdOk&&osmFail)throw new Error('all down');
- const seen=new Set();for(const c of Object.keys(per)){per[c]=per[c].filter(it=>{const k=it.name.toLowerCase();const ks=[it.key,k,it.wikidata&&'wd/'+it.wikidata].filter(Boolean);if(ks.some(x=>seen.has(x)))return false;ks.forEach(x=>seen.add(x));return true}).sort((a,b)=>b.score-a.score)}
- const out=[];for(let i=0;i<120;i++){let any=false;for(const c of cats){const it=per[c]?.[i];if(it){out.push(it);any=true}}if(!any)break}
- out.partial=osmFail&&osmC.length?osmC.map(c=>CAT[c].l).join(', '):'';
- return out}
+ const osm=osmC.length?(async()=>{const A=`(around:${rad*1000},${addr.lat},${addr.lng})`,G=`(around:${Math.min(rad,15)*1000},${addr.lat},${addr.lng})`,W=rad>25?'["wikidata"]':'';
+  let q='[out:json][timeout:25];\n';for(const c of osmC){q+=`make cat name="${c}";out;\n(${Q[c].map(s=>s.replace('{A}',A).replace('{G}',G).replace('{W}',W)).join('')});out tags center 80;\n`}
+  const j=await overpass(q);const res=[];let cur=null;for(const el of j.elements||[]){if(el.type==='cat'){cur=el.tags.name;continue}if(!cur||!el.tags?.name)continue;const it=fromTags(el,cur);if(it&&it.name)res.push(it)}return res})():null;
+ osm?.catch(()=>{});
+ setStatus('Hledám zajímavá místa…',false,.15);
+ await pool(cats.filter(c=>WDC[c]?.length),3,async c=>{try{all.push(...await wdq(c,rad));wdOk++}catch(e){}});
+ if(!wdOk&&osm){setStatus('Hledám v OpenStreetMap…',false,.4);try{all.push(...await osm)}catch(e){throw new Error('all down')}return{items:interleave(all,cats),osm:null,osmC,cats}}
+ return{items:interleave(all,cats),osm,osmC,cats}}
 
 // ---------- turistické trasy ----------
 const NET={lwn:'místní',rwn:'regionální',nwn:'národní',iwn:'mezinárodní'};
@@ -557,8 +556,8 @@ async function osrmTable(items){const todo=items.filter(it=>Number.isFinite(it.l
 function shortText(s,n=2){const p=String(s||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/);return p.slice(0,n).join(' ')}
 function commonsUrl(f){f=String(f||'');if(!/^File:/i.test(f)||/\.svg$/i.test(f))return'';return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f.replace(/^File:/i,'').replace(/ /g,'_'))+'?width=800'}
 const BADPIC=/map|karte|carte|plan|logo|wappen|coat|blason|flag|drapeau|signal|schild|sign|diagram|svg|panneau|route|trail|gpx|locator|location/i;
-async function photos(items){await pool(items.filter(it=>!it.picDone&&Number.isFinite(it.lat)),4,async it=>{it.picDone=true;
- const pts=it.geomMid?[it.geomMid]:[{lat:it.lat,lng:it.lng}];const rad=['priroda','mesta','voda','turistika','vyhlidky'].includes(it.category)?1500:400;
+async function photos(items){await pool(items.filter(it=>!it.picDone&&!it.img&&Number.isFinite(it.lat)),4,async it=>{it.picDone=true;
+ const pts=it.geomMid?[it.geomMid]:[{lat:it.lat,lng:it.lng}];const rad=['priroda','voda','turistika','vyhlidky'].includes(it.category)?600:200;
  const out=[];for(const p of pts){try{const r=await getJSON(`https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord=${p.lat}|${p.lng}&ggsradius=${rad}&ggslimit=12&ggsnamespace=6&prop=imageinfo&iiprop=url|size&iiurlwidth=800&format=json&origin=*`);
   const pg=Object.values(r.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0));for(const x of pg){const ii=x.imageinfo?.[0];if(!ii?.thumburl||BADPIC.test(x.title)||!/\.(jpe?g|png|webp)$/i.test(x.title)||(ii.width&&ii.width<500))continue;out.push({src:ii.thumburl,page:ii.descriptionurl||`https://commons.wikimedia.org/wiki/${encodeURIComponent(x.title)}`})}}catch(e){}}
  it.gallery=out.slice(0,4);if(!it.img)it.img=it.imgTag||it.gallery[0]?.src||'';else if(!it.img&&it.imgTag)it.img=it.imgTag})}
@@ -579,13 +578,23 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  if(!addr&&$('loc').value.trim().length>=3){try{const s=(await geocode($('loc').value.trim(),null,undefined,1))[0];if(s){addr={label:$('loc').value.trim(),short:s.short||s.main,lat:s.lat,lng:s.lng};store.set('addr',addr);showAddr();initMap();loadWeather()}}catch(err){}}
  if(!addr){setStatus('Adresu se nepodařilo najít. Vyberte ji z nabídky nebo ji upřesněte.',true);$('loc').focus();return}
  busy=true;$('go').disabled=true;saveForm();
- try{const items=mode==='hike'?await searchHikes():await searchTrips();const S=R();if(!items)return;
-  S.items=items;S.base=addr.short||addr.label;S.shown=Math.min(items.length,+$('count').value);catFilter.clear();
-  await enrich(items.slice(0,S.shown));
-  for(const it of items.slice(S.shown))if(!it.car&&Number.isFinite(it.lat))it.carEst=true;
-  store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render();
-  setStatus(items.length?`${mode==='hike'?'Nalezené trasy':'Nalezená místa'}: ${items.length}, zobrazeno ${S.shown}.${items.partial?` Služba OpenStreetMap je teď přetížená, chybí: ${items.partial}. Zkuste to později znovu.`:''}`:mode==='hike'?'Žádné trasy pro tyto filtry. Zkuste delší trasy, jinou náročnost nebo větší dosah.':'Nic nenalezeno. Zkuste větší dosah nebo jiné kategorie.',!items.length);
-  if(items.length)$('results').scrollIntoView({behavior:'smooth'})}
+ try{const S=R();let res;
+  if(mode==='hike'){const items=await searchHikes();res={items,osm:null}}else{res=await searchTrips();if(!res)return}
+  const items=res.items;S.items=items;S.base=addr.short||addr.label;S.shown=Math.min(items.length,+$('count').value);catFilter.clear();
+  const save=()=>store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});
+  render();if(items.length)$('results').scrollIntoView({behavior:'smooth'});
+  const done=(extra='')=>setStatus(S.items.length?`${mode==='hike'?'Nalezené trasy':'Nalezená místa'}: ${S.items.length}, zobrazeno ${S.shown}.${extra}`:mode==='hike'?'Žádné trasy pro tyto filtry. Zkuste delší trasy, jinou náročnost nebo větší dosah.':'Nic nenalezeno. Zkuste větší dosah nebo jiné kategorie.',!S.items.length);
+  if(!items.length&&!res.osm){done();return}
+  const shownNow=()=>S.items.slice(0,S.shown);
+  setStatus('Počítám vzdálenosti autem…',false,.5);await osrmTable(shownNow());render();
+  setStatus('Načítám popisy…',false,.65);await Promise.all([wiki(shownNow()),placeNames(shownNow())]);render();
+  setStatus('Hledám fotky…',false,.8);for(const it of shownNow())if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(shownNow());render();save();
+  let extra='';
+  if(res.osm){setStatus(`Dohledávám ${res.osmC.map(c=>CAT[c].l.toLowerCase()).join(', ')}…`,false,.9);
+   try{const more=await res.osm;if(more.length){const before=S.shown;S.items=interleave(S.items.concat(more),res.cats);S.shown=Math.min(S.items.length,before+Math.min(more.length,Math.ceil(+$('count').value/2)));
+     await osrmTable(shownNow());await photos(shownNow());render();save()}}
+   catch(e){extra=` Služba OpenStreetMap je teď přetížená, chybí: ${res.osmC.map(c=>CAT[c].l).join(', ')}. Zkuste hledání za chvíli zopakovat.`}}
+  done(extra)}
  catch(err){setStatus(mode==='hike'?'Služba turistických tras (OpenStreetMap) je teď přetížená. Zkuste to za pár minut, případně s menším dosahem.':'Vyhledávací služby teď neodpovídají. Zkuste to za chvíli.',true)}
  finally{busy=false;$('go').disabled=false}});
 
