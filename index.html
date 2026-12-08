@@ -825,7 +825,7 @@ async function evMarkets(dates,rad){if(!GKEY)return[];const seen=new Set();const
    const md=dates.filter(d=>days.includes(new Date(d+'T12:00').getDay()));if(!md.length)continue;
    const pp=per.find(x=>x.open);const time=pp?`${hm(pp.open.hour,pp.open.minute)}${pp.close?'–'+hm(pp.close.hour,pp.close.minute):''}`:'';
    const air=hav(addr,{lat:p.location.latitude,lng:p.location.longitude});
-   out.push({type:'trh',title:nm,note:`Koná se každou ${days.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWCZ[d]).join(', ')}${time?', obvykle '+time:''}. Ideální na ranní nákup místních dobrot.`,dates:md,time:pp?hm(pp.open.hour,pp.open.minute):'',place:p.formattedAddress||'',air,link:p.googleMapsUri||''})}}
+   out.push({type:'trh',title:nm,note:(()=>{const l=days.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWCZ[d]);const t=l.length>1?l.slice(0,-1).join(', ')+' a '+l[l.length-1]:l[0];const pm=pp&&pp.open.hour>=12;return `Koná se vždy v ${t}${time?', obvykle '+time:''}. Ideální na ${pm?'odpolední':'ranní'} nákup místních dobrot.`})(),dates:md,time:pp?hm(pp.open.hour,pp.open.minute):'',place:p.formattedAddress||'',air,link:p.googleMapsUri||''})}}
  return out.sort((a,b)=>a.air-b.air).slice(0,10)}
 async function evXmas(dates,rad){const xd=dates.filter(d=>{const m=+d.slice(5,7),dd=+d.slice(8,10);return (m===11&&dd>=20)||(m===12&&dd<=31)||(m===1&&dd<=6)});if(!xd.length||!GKEY)return[];
  let ps=[];try{ps=await gEvSearch('christmas market',rad)}catch(e){return[]}
