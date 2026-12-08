@@ -245,6 +245,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .day{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid transparent}
 .day.sel{border-color:var(--acc)}
 .day .d{font-weight:800;font-size:22px;color:var(--acc);line-height:1}.day .d small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+.ddate{font-weight:800;color:var(--deep);font-size:15px;margin-bottom:2px}@media(prefers-color-scheme:dark){.ddate{color:var(--sun)}}
 .day h3{font-size:17px;margin-bottom:4px}.day p{margin:0;font-size:15px}
 .dwx{margin-top:10px;display:grid;justify-items:start;gap:2px}.dwx span{font-size:17px;color:var(--ink)}.dwx i{font-style:normal;color:var(--mut);font-size:14px}
 @media(max-width:600px){.day{grid-template-columns:minmax(0,1fr);gap:4px}.day .d{display:flex;align-items:center;gap:12px}.dwx{margin:0;grid-auto-flow:column;align-items:center;gap:6px}}
@@ -381,6 +382,7 @@ $('oCat').innerHTML=CATS.map(c=>`<option value="${c[0]}"${c[0]==='atrakce'?' sel
 const savedForm=store.get('form',null);
 if(savedForm)for(const k of ['days','arrive','radius','who','count'])if(savedForm[k]!=null&&$(k))$(k).value=savedForm[k];
 if(addr?.label)$('loc').value=addr.label;
+if(!$('arrive').value)$('arrive').value=isoLocal(new Date());
 const saveForm=()=>store.set('form',Object.fromEntries(['days','arrive','radius','who','count'].map(k=>[k,$(k).value])));
 const syncRad=()=>{$('radOut').textContent=$('radius').value+' km'};syncRad();$('radius').addEventListener('input',()=>{syncRad();drawRadius()});
 ['days','arrive','radius','who','count'].forEach(k=>$(k).addEventListener('change',saveForm));
@@ -662,7 +664,7 @@ function renderWeather(){const dates=stayDates();if(!weather){$('wxStrip').inner
  const show=dates.length?dates:Object.keys(weather.days).sort().slice(0,16);
  $('wxInfo').textContent=dates.length?`Pro ${addr?.short||'ubytování'}. Aktualizováno ${weather.at}. Dny mimo dosah předpovědi ukazují počasí ze stejného termínu loni.`:'Vyplňte den příjezdu a uvidíte počasí pro dny pobytu.';
  $('wxStrip').innerHTML=show.map(d=>{const w=dayWx(d);if(!w)return'';const dt=new Date(d+'T12:00');return `<div class="wd"><b>${esc(dt.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'}))}</b>${wxIcon(wxIconKey(w),40)}<div class="t">${w.tmax}° / ${w.tmin}°</div>${esc(WMO(w.code)[0])}${w.pp!=null?`<br>Srážky ${w.pp} %`:''}${w.gust>=50?`<br>Nárazy ${w.gust} km/h`:''}<br><span class="mut">${w.src}</span></div>`}).join('')}
-['arrive','days'].forEach(k=>$(k).addEventListener('change',()=>{loadWeather();renderDays()}));
+['arrive','days'].forEach(k=>$(k).addEventListener('change',()=>{loadWeather();renderDays();renderPlan()}));
 
 // ---------- piktogramy ----------
 const WXI={sun:'<circle cx="24" cy="24" r="9" fill="#f6b821"/><g stroke="#f6b821" stroke-width="3" stroke-linecap="round"><path d="M24 5v5M24 38v5M5 24h5M38 24h5M10.6 10.6l3.5 3.5M33.9 33.9l3.5 3.5M10.6 37.4l3.5-3.5M33.9 14.1l3.5-3.5"/></g>',
@@ -678,11 +680,12 @@ const wxIcon=(k,s=40)=>`<svg class="wico" viewBox="0 0 48 48" width="${s}" heigh
 
 // ---------- dny a vlastní program ----------
 function dayDate(n){const a=$('arrive').value;if(!a)return null;const d=new Date(a+'T12:00');d.setDate(d.getDate()+n-1);return d}
+const longDate=d=>{const s=d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
 const dayLabel=n=>{const d=dayDate(n);return d?d.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'}):''};
 function renderDays(){const N=Math.max(1,Math.min(60,+$('days').value||1));
  const sig=N+'|'+$('arrive').value;if($('dchips').dataset.sig!==sig){$('dchips').dataset.sig=sig;$('dchips').innerHTML=Array.from({length:N},(_,k)=>k+1).map(n=>`<button type="button" class="dchip" data-d="${n}">Den ${n}<small>${esc(dayLabel(n))||'&nbsp;'}</small></button>`).join('')}
  $('dchips').querySelectorAll('.dchip').forEach(b=>b.setAttribute('aria-pressed',!blocked.has(+b.dataset.d)));
- const cur=$('fxDay').value;$('fxDay').innerHTML=Array.from({length:N},(_,k)=>`<option value="${k+1}">Den ${k+1}${dayLabel(k+1)?' · '+dayLabel(k+1):''}</option>`).join('');if(cur&&+cur<=N)$('fxDay').value=cur;
+ const cur=$('fxDay').value;$('fxDay').innerHTML=Array.from({length:N},(_,k)=>`<option value="${k+1}">Den ${k+1}${dayDate(k+1)?' · '+longDate(dayDate(k+1)):''}</option>`).join('');if(cur&&+cur<=N)$('fxDay').value=cur;
  $('fixList').innerHTML=fixed.map((f,k)=>`<div class="own"><span class="dot" style="background:var(--sun)"></span><div><b>Den ${esc(f.day)}${f.time?' · '+esc(f.time):''}: ${esc(f.text)}</b>${esc(f.place||'')}</div><button data-frm="${k}" aria-label="Odebrat">×</button></div>`).join('');
  $('fixList').querySelectorAll('[data-frm]').forEach(b=>b.onclick=()=>{fixed.splice(+b.dataset.frm,1);store.set('fixed',fixed);renderDays()})}
 $('dchips').addEventListener('click',e=>{const b=e.target.closest('.dchip');if(!b)return;const n=+b.dataset.d;blocked.has(n)?blocked.delete(n):blocked.add(n);store.set('blocked',[...blocked]);renderDays()});
@@ -704,7 +707,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
  if(!acts.length&&!fixed.length){ps.textContent='Nejdřív si vyhledejte nebo uložte výlety.';ps.classList.add('err');return}
  $('planBtn').disabled=true;ps.textContent='';ldStart('planLoading','plText','plan');
  try{if(!weather&&$('arrive').value)await loadWeather();
-  const days=Array.from({length:N},(_,k)=>{const n=k+1,d=dayDate(n),w=d?dayWx(isoLocal(d)):null,f=wxFit(w);return{day:n,date:d?d.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'}):'',w,fitScore:f.score,off:blocked.has(n),fix:fixed.filter(x=>x.day===n),items:[]}});
+  const days=Array.from({length:N},(_,k)=>{const n=k+1,d=dayDate(n),w=d?dayWx(isoLocal(d)):null,f=wxFit(w);return{day:n,date:d?longDate(d):'',w,fitScore:f.score,off:blocked.has(n),fix:fixed.filter(x=>x.day===n),items:[]}});
   const cap=d=>d.off?0:Math.max(0,((d.day===1||d.day===N)&&N>2?1:2)-(d.fix.length?1:0));
   const load=d=>d.items.reduce((s,it)=>s+(it.visit||120),0);
   // výlety: nejdřív venkovní (túry první) na nejhezčí dny, pak vnitřní na nejhorší
@@ -752,7 +755,7 @@ let selDay=null;
 function renderPlan(){$('planWrap').hidden=!planDays.length;
  $('dayList').innerHTML=planDays.map(x=>{const gm=x.stops?.length?`https://www.google.com/maps/dir/?api=1&origin=${addr?.lat},${addr?.lng}&destination=${addr?.lat},${addr?.lng}&waypoints=${x.stops.map(s=>`${s.lat},${s.lng}`).join('%7C')}&travelmode=driving`:'';
   return `<div class="day${x.off?' off':''}${selDay===x.day?' sel':''}" data-day="${x.day}"><div class="d">${esc(x.day)}<small>den</small>${x.weather?`<div class="dwx">${wxIcon(x.icon,48)}${x.tmax!=null?`<span>${esc(x.tmax)}°<i> / ${esc(x.tmin)}°</i></span>`:''}</div>`:''}</div>
-  <div>${x.date?`<div class="small mut">${esc(x.date)}</div>`:''}<h3>${x.off?'Volno – neplánováno':esc(x.title)}</h3>
+  <div>${dayDate(x.day)?`<div class="ddate">${esc(longDate(dayDate(x.day)))}</div>`:''}<h3>${x.off?'Volno – neplánováno':esc(x.title)}</h3>
   ${x.fix?.length?`<div class="fixd">${x.fix.map(f=>`<span><b>${esc(f.time||'Během dne')}</b> · ${esc(f.text)}${f.place?' – '+esc(f.place):''}</span>`).join('')}</div>`:''}
   ${x.weather&&!x.off?`<span class="wxb ${x.fit}">${FIT[x.fit]} · ${esc(x.weather)} · ${x.src==='loni'?'jako loni':'předpověď'}</span>`:''}
   ${x.off?'':`${x.fit_why?`<p class="small mut" style="margin-bottom:4px">${esc(x.fit_why)}</p>`:''}<p>${esc(x.plan||'')}</p>`}
