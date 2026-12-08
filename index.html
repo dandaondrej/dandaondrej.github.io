@@ -365,6 +365,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 'use strict';
 const SELF='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 // ---------- základ ----------
+const GKEY=(typeof window!=='undefined'&&typeof window.GMAPS_KEY==='string'&&/^AIza[\w-]{20,}$/.test(window.GMAPS_KEY.trim()))?window.GMAPS_KEY.trim():'';
 const API={photon:'https://photon.komoot.io',overpass:['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'],wdqs:'https://query.wikidata.org/sparql',osrm:'https://router.project-osrm.org',meteo:'https://api.open-meteo.com/v1/forecast',archive:'https://archive-api.open-meteo.com/v1/archive',elev:'https://api.open-meteo.com/v1/elevation',wd:'https://www.wikidata.org/w/api.php'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,6 +439,12 @@ $('tabTrips').onclick=()=>setMode('trips');$('tabHike').onclick=()=>setMode('hik
 function photonLabel(p){const street=[p.street,p.housenumber].filter(Boolean).join(' ');const city=[p.postcode,p.city||p.town||p.village||p.district].filter(Boolean).join(' ');
  const named=p.name&&p.name!==p.street&&p.name!==street;const main=named?p.name:street||p.name||city;const rest=[named&&street?street:'',main===city?'':city,p.state,p.country].filter(Boolean);return{main,detail:rest.join(', '),short:p.city||p.town||p.village||p.name||''}}
 async function geocode(q,bias,signal,limit=6){
+ if(GKEY){try{const tc=new AbortController();const tm=setTimeout(()=>tc.abort(),5000);signal?.addEventListener?.('abort',()=>tc.abort());let r;
+   try{r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',signal:tc.signal,headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.displayName,places.formattedAddress,places.location,places.addressComponents'},body:JSON.stringify({textQuery:q,languageCode:'cs',maxResultCount:limit,...(bias?{locationBias:{circle:{center:{latitude:bias.lat,longitude:bias.lng},radius:50000}}}:{})})})}finally{clearTimeout(tm)}
+   if(signal?.aborted)throw Object.assign(new Error('a'),{name:'AbortError'});
+   if(r.ok){const jj=await r.json();const s=(jj.places||[]).filter(p=>p.location).map(p=>{const comp=t=>(p.addressComponents||[]).find(c=>c.types?.includes(t))?.longText||'';const main=p.displayName?.text||p.formattedAddress;const city=comp('locality')||comp('postal_town')||comp('administrative_area_level_2');
+     return{main,detail:(p.formattedAddress||'').replace(main+', ','').replace(main,''),short:city||main,lat:p.location.latitude,lng:p.location.longitude}});if(s.length)return s}}
+  catch(e){if(e?.name==='AbortError'&&signal?.aborted)throw e}}
  try{const tc=new AbortController();const tm=setTimeout(()=>tc.abort(),3000);signal?.addEventListener?.('abort',()=>tc.abort());let r;try{r=await fetch(`${API.photon}/api/?q=${encodeURIComponent(q)}&limit=${limit}${bias?`&lat=${bias.lat}&lon=${bias.lng}`:''}`,{signal:tc.signal})}finally{clearTimeout(tm)}if(signal?.aborted)throw Object.assign(new Error('a'),{name:'AbortError'});if(!r.ok)throw 0;const j=await r.json();
   const s=(j.features||[]).map(f=>({...photonLabel(f.properties||{}),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}));if(s.length)return s}catch(e){if(e?.name==='AbortError')throw e;netFail()}
  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=cs&limit=${limit}&q=${encodeURIComponent(q)}`,{signal});const j=await r.json();
@@ -573,7 +580,6 @@ function interleave(list,cats){const per={};const seen=new Set();for(const it of
  for(const c in per)per[c].sort((a,b)=>b.score-a.score);const order=cats.concat(Object.keys(per).filter(c=>!cats.includes(c)));const out=[];for(let k=0;k<200;k++){let any=false;for(const c of order){const it=per[c]?.[k];if(it){out.push(it);any=true}}if(!any)break}return out}
 
 // ---------- Google Maps Platform (volitelné, klíč v config.js) ----------
-const GKEY=(typeof window!=='undefined'&&typeof window.GMAPS_KEY==='string'&&/^AIza[\w-]{20,}$/.test(window.GMAPS_KEY.trim()))?window.GMAPS_KEY.trim():'';
 const GQ={gastro:'best restaurants',vino:'winery wine tasting',vyhlidky:'scenic viewpoint',adrenalin:'outdoor adventure activities',deti:'family attractions for kids',voda:'beach lake swimming',kultura:'museums',atrakce:'tourist attractions',destive:'indoor attractions'};
 const GPRICE={PRICE_LEVEL_FREE:'zdarma',PRICE_LEVEL_INEXPENSIVE:'€ levné',PRICE_LEVEL_MODERATE:'€€ střední',PRICE_LEVEL_EXPENSIVE:'€€€ dražší',PRICE_LEVEL_VERY_EXPENSIVE:'€€€€ luxusní'};
 const GINDOOR={gastro:1,vino:1,kultura:1,destive:1};
