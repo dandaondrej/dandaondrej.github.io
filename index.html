@@ -444,7 +444,7 @@ async function geocode(q,bias,signal,limit=6){
  return (j||[]).map(x=>{const a=x.address||{};const street=[a.road,a.house_number].filter(Boolean).join(' ');const city=a.city||a.town||a.village||a.municipality||'';const main=x.name&&x.name!==a.road?x.name:street||city||x.display_name.split(',')[0];
   return{main,detail:[main===street?'':street,[a.postcode,city].filter(Boolean).join(' '),a.state,a.country].filter(Boolean).filter(v=>v!==main).join(', '),short:city||main,lat:+x.lat,lng:+x.lon}})}
 let netWarned=false;
-function netFail(){if(netWarned)return;fetch('https://api.open-meteo.com/v1/elevation?latitude=50&longitude=14').then(r=>{if(!r.ok)throw 0}).catch(()=>{netWarned=true;$('netBanner').hidden=false})}
+function netFail(){if(netWarned)return;const probe=()=>fetch('https://api.open-meteo.com/v1/elevation?latitude=50&longitude=14').then(r=>{if(!r.ok)throw 0});probe().catch(()=>new Promise(r=>setTimeout(r,4000)).then(probe)).catch(()=>fetch('https://www.wikidata.org/w/api.php?action=query&format=json&origin=*').then(r=>{if(!r.ok)throw 0})).catch(()=>{netWarned=true;$('netBanner').hidden=false})}
 function combo(input,list,onPick,opts={}){let sugg=[],idx=-1,timer=null,ac=null;
  const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');idx=-1};
  const draw=msg=>{if(msg){list.innerHTML=`<li class="wait">${esc(msg)}</li>`;list.hidden=false;return}
@@ -927,7 +927,12 @@ $('impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   for(const m of ['trips','hike']){const r=d.results?.[m];RES[m]=r&&Array.isArray(r.items)?{items:r.items,shown:+r.shown||0,base:r.base||''}:{items:[],shown:0};store.set('res-'+m,RES[m])}
   planDays=Array.isArray(d.plan)?d.plan:[];planClimate=d.climate||null;
   ['favs','own','fixed'].forEach(k=>store.set(k,{favs,own,fixed}[k]));store.set('blocked',[...blocked]);store.set('plan',planDays);store.set('climate',planClimate);
-  initMap();render();renderDays();renderClimate();renderPlan();loadWeather();st.textContent='Záloha obnovena.'}
+  
+if(GKEY&&/[?&]gtest/.test(location.search)){(async()=>{const out=[];
+ try{const r=await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'roadmap',language:'cs-CZ',region:'CZ'})});const t=await r.json().catch(()=>({}));out.push('Map Tiles API: '+(r.ok?'OK':'CHYBA '+r.status+' – '+(t.error?.message||'')))}catch(e){out.push('Map Tiles API: nedostupné ('+e.message+')')}
+ try{const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.id'},body:JSON.stringify({textQuery:'restaurant Avignon',maxResultCount:1})});const t=await r.json().catch(()=>({}));out.push('Places API (New): '+(r.ok?'OK':'CHYBA '+r.status+' – '+(t.error?.message||'')))}catch(e){out.push('Places API (New): nedostupné ('+e.message+')')}
+ const b=document.createElement('pre');b.id='gdiag';b.style.cssText='white-space:pre-wrap;background:#fff3cd;color:#222;padding:12px 16px;margin:0;font-size:14px';b.textContent='Test Google: \n'+out.join('\n');document.body.prepend(b)})()}
+initMap();render();renderDays();renderClimate();renderPlan();loadWeather();st.textContent='Záloha obnovena.'}
  catch(err){st.textContent='Tohle není platná záloha z Vyhledávače výletů.';st.classList.add('err')}});
 
 // ---------- stažení aplikace (když běží tam, kde nesmí na internet) ----------
