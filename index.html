@@ -42,7 +42,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
  <div class="wrap">
   <div class="sign">Cestování na úrovni</div>
   <h1><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44 A18 18 0 0 1 50 44" fill="none" stroke="#F7F3EC" stroke-width="4" stroke-linecap="round"/><line x1="6" y1="44" x2="58" y2="44" stroke="#F7F3EC" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="52" x2="44" y2="52" stroke="#C9A86A" stroke-width="4" stroke-linecap="round"/></svg>Dandiamo</h1>
-  <p><b>Kam vyrazit z místa, kde bydlíte.</b> Zadejte adresu ubytování a co vás baví. Výlety, vzdálenosti autem, počasí i plán pobytu se počítají z otevřených dat: OpenStreetMap, Wikidata, Wikipedie a Open-Meteo.</p>
+  <p><b>Kam vyrazit z místa, kde bydlíte.</b> Zadejte adresu ubytování a co vás baví. Najdeme výlety, restaurace i vyhlídky s hodnocením, spočítáme cestu autem a podle počasí rozplánujeme celý pobyt.</p>
   <div class="tabs" role="tablist">
    <button class="tab" role="tab" id="tabTrips" aria-selected="true">Výlety a zážitky</button>
    <button class="tab" role="tab" id="tabHike" aria-selected="false">Pěší turistika</button>
@@ -354,7 +354,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
    </div>
    <p class="status" id="expStatus" aria-live="polite"></p>
   </div>
-  <p class="note" style="margin-top:24px">Data: © přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), Wikipedie (CC BY-SA), počasí <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, trasy OSRM, adresy Photon. Otevírací dobu a ceny si před výletem ověřte.</p>
+  <p class="note" style="margin-top:24px">Data: © přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), Wikipedie (CC BY-SA), počasí <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>, trasy OSRM, místa a adresy Google Maps / Photon. Otevírací dobu a ceny si před výletem ověřte.</p>
  </div>
 </section>
 
@@ -501,7 +501,7 @@ function card({it,id,n,own:isOwn}){const c=CAT[it.category]||{l:'Tip',c:'#888'};
  const gm=addr&&Number.isFinite(it.lat)?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${it.lat},${it.lng}&travelmode=driving`:`https://www.google.com/maps/search/?api=1&query=${q}`;
  const mz=Number.isFinite(it.lat)?`https://mapy.cz/turisticka?x=${it.lng}&y=${it.lat}&z=15&source=coor&id=${it.lng}%2C${it.lat}`:`https://mapy.cz/turisticka?q=${q}`;
  const h=it.hike;const meta=[];
- if(it.rating)meta.push(['Hodnocení Google',`★ ${it.rating.toFixed(1)} (${it.ratingN.toLocaleString('cs-CZ')} hodnocení)`]);if(it.price)meta.push(['Cena',it.price]);if(it.kind&&it.desc)meta.push(['Co to je',it.kind]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.category==='gastro')meta.push(['Michelin',it.michelin?`${'★'.repeat(it.michelin)} ${it.michelin===1?'1 hvězda':it.michelin+' hvězdy'}`:'bez hvězdy (podle dostupných dat)']);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
+ if(it.rating)meta.push(['Hodnocení Google',`★ ${it.rating.toFixed(1).replace('.',',')} (${it.ratingN.toLocaleString('cs-CZ')} hodnocení)`]);if(it.price)meta.push(['Cena',it.price]);if(it.kind&&it.desc)meta.push(['Co to je',it.kind]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.category==='gastro')meta.push(['Michelin',it.michelin?`${'★'.repeat(it.michelin)} ${it.michelin===1?'1 hvězda':it.michelin+' hvězdy'}`:'bez hvězdy (podle dostupných dat)']);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
  if(h){meta.push(['Délka',h.km+' km'],['Výškový rozdíl',h.range!=null?h.range+' m':'neznámý'],['Čas chůze',h.time],['Náročnost',['','lehká','střední','náročná'][h.diff]],['Typ',h.loop?'okruh':'tam a zpět / přejezd'],['Značení',h.mark||'–'])}
  return `<article class="card" data-id="${id}">
   ${it.michelin?`<span class="mich">Michelin ${'★'.repeat(it.michelin)}</span>`:''}${safeUrl(it.img)?`<span class="photo" style="background-image:url('${esc(safeUrl(it.img))}')" role="img" aria-label="Fotografie: ${esc(it.name)}"></span>`:`<span class="photo nophoto" style="--c:${c.c}"><span>${esc(it.kind||c.l)}</span></span>`}
