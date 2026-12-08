@@ -530,7 +530,7 @@ function renderFavs(){$('favs').innerHTML=favs.length?favs.map((f,i)=>`<span cla
 
 // ---------- vyhledávání výletů (Overpass) ----------
 function setStatus(t,err,p){const s=$('status');s.textContent=t;s.classList.toggle('err',!!err);$('prog').hidden=p==null;if(p!=null)$('prog').firstElementChild.style.width=Math.round(p*100)+'%'}
-async function overpass(q,start=0,to=20000){let last;const L=API.overpass;for(let k=0;k<L.length;k++){const url=L[(start+k)%L.length];try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},to);if(j&&Array.isArray(j.elements))return j;throw new Error('bad')}catch(e){last=e}}throw last}
+async function overpass(q,start=0,to=20000){let last;const L=API.overpass;for(let k=0;k<L.length;k++){const url=L[(start+k)%L.length];try{const j=await getJSON(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},to);if(j&&Array.isArray(j.elements)&&!/error/i.test(j.remark||''))return j;throw new Error('bad')}catch(e){last=e}}throw last}
 function center(el){if(el.type==='node')return{lat:el.lat,lng:el.lon};if(el.center)return{lat:el.center.lat,lng:el.center.lon};if(el.bounds)return{lat:(el.bounds.minlat+el.bounds.maxlat)/2,lng:(el.bounds.minlon+el.bounds.maxlon)/2};return null}
 function fromTags(el,cat){const t=el.tags||{};const c=center(el);if(!c)return null;
  const name=t['name:cs']||t.name;const air=addr?hav(addr,c):0;
