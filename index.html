@@ -83,6 +83,11 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .cdlg{border:0;border-radius:16px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}.cdlg::backdrop{background:rgba(14,22,38,.55)}.cdlg h3{margin:0 0 8px;font-size:20px}.cdlg p{margin:0 0 18px}.cdbtn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cdbtn .go{font-size:16px;min-height:46px}
 .sitefoot{background:var(--deep);color:#C9CFDA;margin-top:32px}.sitefoot .wrap{display:grid;gap:8px}.fbrand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fbrand svg{width:34px;height:auto}.fbrand b{font-family:"Playfair Display",Georgia,serif;font-size:22px;color:#fff;font-weight:600}.fbrand span{font-size:14px}.fcopy{margin:6px 0 0;color:#fff;font-weight:600}.fsmall{margin:0;font-size:13px;max-width:70ch;color:#A9B1C0}
 .why{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 22%,var(--card));font-size:15px;line-height:1.45}.why b{color:var(--ink)}
+.akce{background:var(--bg)}.akhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.akhead p{margin:6px 0 0;max-width:70ch}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.ev h3{font-size:18px;margin:4px 0 0}.ev p{margin:0}
+.evtag{align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}.evdates{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.evd{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:14px}.evd:hover{border-color:var(--sun)}.evd.on{background:var(--sun);border-color:var(--sun);color:#0E1626}
+.devs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.devs span{font-size:13px;background:color-mix(in srgb,var(--sun) 20%,var(--card));border-radius:8px;padding:3px 8px}
 .gorow{display:flex;flex-wrap:wrap;gap:10px}.gorow .go{flex:1 1 200px}
 .go{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:52px;font-weight:800;font-size:18px;cursor:pointer;padding:0 22px}
 .go:disabled{opacity:.6;cursor:wait}
@@ -112,7 +117,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
  <div class="wrap flowin">
   <a href="#hledat" class="fs" data-step="1"><i>1</i><span>Kde a co hledáte</span></a>
   <a href="#results" class="fs" data-step="2"><i>2</i><span>Vyberte výlety<small id="navFav"></small></span></a>
-  <a href="#plan" class="fs" data-step="3"><i>3</i><span>Plán pobytu</span></a>
+  <a href="#akce" class="fs" data-step="3"><i>3</i><span>Co se děje</span></a>
+  <a href="#plan" class="fs" data-step="4"><i>4</i><span>Plán pobytu</span></a>
  </div>
 </nav>
 <section class="band" id="hledat" style="padding-top:clamp(20px,3vw,36px)">
@@ -316,12 +322,19 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .expb{display:flex;flex-wrap:wrap;gap:10px}
 .imp{display:inline-flex;align-items:center;position:relative;overflow:hidden}.imp input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
+<section class="band akce" id="akce">
+ <div class="wrap">
+  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Svátky, trhy, festivaly a sezónní akce v okolí přesně ve vašem termínu. Klepnutím na datum akci přidáte do svého programu a plán s ní počítá.</p></div><button type="button" class="ghost" id="evReload">Načíst znovu</button></div>
+  <div class="evgrid" id="evList"></div>
+ </div>
+</section>
+
 <section class="band plan" id="plan">
  <div class="wrap">
   <h2>Plán pobytu</h2>
   <ol class="steps">
    <li><b>Vyberte výlety</b>U výletů, které chcete zažít, klikněte na „Do plánu“ (hvězdička).</li>
-   <li><b>Zkontrolujte dny</b>Vypněte dny, kdy nic plánovat nechcete, a doplňte vlastní program.</li>
+   <li><b>Zkontrolujte dny</b>Vypněte dny, kdy nic plánovat nechcete, a doplňte vlastní program nebo akce z „Co se děje“.</li>
    <li><b>Klikněte na Rozplánovat</b>Výlety rozdělíme podle počasí, spočítáme trasy a přidáme oběd.</li>
   </ol>
   <h3 class="sub" style="margin-top:14px">Vybrané výlety</h3>
@@ -464,7 +477,7 @@ if(addr?.label)$('loc').value=addr.label;
 if(!$('arrive').value)$('arrive').value=isoLocal(new Date());
 const saveForm=()=>store.set('form',Object.fromEntries(['days','arrive','radius','who','count'].map(k=>[k,$(k).value])));
 const syncRad=()=>{$('radOut').textContent=$('radius').value+' km'};syncRad();$('radius').addEventListener('input',()=>{syncRad();drawRadius()});
-['days','arrive','radius','who','count'].forEach(k=>$(k).addEventListener('change',saveForm));
+['days','arrive','radius','who','count'].forEach(k=>$(k).addEventListener('change',saveForm));['days','arrive','radius'].forEach(k=>$(k).addEventListener('change',()=>{try{loadEvents()}catch(e){}}));
 
 function setMode(m){if(m===mode)return;mode=m;$('tabTrips').setAttribute('aria-selected',m==='trips');$('tabHike').setAttribute('aria-selected',m==='hike');
  $('catBox').hidden=m==='hike';$('hikeBox').hidden=m!=='hike';$('go').textContent=m==='hike'?'Najít turistické trasy':'Najít výlety';$('countLbl').textContent=m==='hike'?'Kolik tras najednou':'Kolik tipů najednou';catFilter.clear();render()}
@@ -478,7 +491,7 @@ async function geocode(q,bias,signal,limit=6){
    try{r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',signal:tc.signal,headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.displayName,places.formattedAddress,places.location,places.addressComponents'},body:JSON.stringify({textQuery:q,languageCode:'cs',maxResultCount:limit,...(bias?{locationBias:{circle:{center:{latitude:bias.lat,longitude:bias.lng},radius:50000}}}:{})})})}finally{clearTimeout(tm)}
    if(signal?.aborted)throw Object.assign(new Error('a'),{name:'AbortError'});
    if(r.ok){const jj=await r.json();const s=(jj.places||[]).filter(p=>p.location).map(p=>{const comp=t=>(p.addressComponents||[]).find(c=>c.types?.includes(t))?.longText||'';const main=p.displayName?.text||p.formattedAddress;const city=comp('locality')||comp('postal_town')||comp('administrative_area_level_2');
-     return{main,detail:(p.formattedAddress||'').replace(main+', ','').replace(main,''),short:city||main,lat:p.location.latitude,lng:p.location.longitude}});if(s.length)return s}}
+     return{cc:((p.addressComponents||[]).find(c=>c.types?.includes('country'))?.shortText||''),main,detail:(p.formattedAddress||'').replace(main+', ','').replace(main,''),short:city||main,lat:p.location.latitude,lng:p.location.longitude}});if(s.length)return s}}
   catch(e){if(e?.name==='AbortError'&&signal?.aborted)throw e}}
  try{const tc=new AbortController();const tm=setTimeout(()=>tc.abort(),3000);signal?.addEventListener?.('abort',()=>tc.abort());let r;try{r=await fetch(`${API.photon}/api/?q=${encodeURIComponent(q)}&limit=${limit}${bias?`&lat=${bias.lat}&lon=${bias.lng}`:''}`,{signal:tc.signal})}finally{clearTimeout(tm)}if(signal?.aborted)throw Object.assign(new Error('a'),{name:'AbortError'});if(!r.ok)throw 0;const j=await r.json();
   const s=(j.features||[]).map(f=>({...photonLabel(f.properties||{}),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}));if(s.length)return s}catch(e){if(e?.name==='AbortError')throw e;netFail()}
@@ -503,7 +516,7 @@ function combo(input,list,onPick,opts={}){let sugg=[],idx=-1,timer=null,ac=null;
   else if(e.key==='Enter'&&idx>=0){e.preventDefault();pick(idx)}else if(e.key==='Escape')close()});
  input.addEventListener('blur',()=>setTimeout(close,150))}
 const showAddr=()=>{$('locHint').innerHTML=addr?'<span class="addrok">Adresa nalezena</span> · vzdálenosti a počasí se počítají od ní':'Vyberte adresu z nabídky.'};showAddr();
-combo($('loc'),$('locList'),s=>{addr={label:$('loc').value,short:s.short||s.main,lat:s.lat,lng:s.lng};store.set('addr',addr);showAddr();initMap();loadWeather()},{onType:()=>{if(addr&&$('loc').value!==addr.label){addr=null;store.set('addr',null);showAddr()}}});
+combo($('loc'),$('locList'),s=>{addr={label:$('loc').value,short:s.short||s.main,lat:s.lat,lng:s.lng,cc:s.cc||''};store.set('addr',addr);showAddr();initMap();loadWeather()},{onType:()=>{if(addr&&$('loc').value!==addr.label){addr=null;store.set('addr',null);showAddr()}}});
 let ownPlace=null;
 combo($('oPlace'),$('oList'),s=>{ownPlace={lat:s.lat,lng:s.lng,label:$('oPlace').value}},{bias:()=>addr,onType:()=>{ownPlace=null}});
 
@@ -581,7 +594,7 @@ function render(){const v=visible(),S=R();
  $('grid').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const ph=b.closest('.card').querySelector('.photo');const cur=ph.style.backgroundImage;ph.style.backgroundImage=b.style.backgroundImage;b.style.backgroundImage=cur});
  $('moreBtn').hidden=!(S.shown<S.items.length);$('moreBtn').textContent=`Ukázat další (${S.items.length-S.shown})`;
  drawMarkers();renderFavs();renderOwn();$('hint').hidden=!v.length;$('favCount').textContent=favs.length;flowState()}
-function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="3"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
+function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="3"]').classList.toggle('done',!!EV?.items?.length);document.querySelector('.fs[data-step="4"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
 $('sort').onchange=render;
 $('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));render();await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render()};
 
@@ -776,7 +789,7 @@ $('conceptList')?.addEventListener('click',e=>{const l=e.target.closest('[data-l
  if(d){const c=concepts[+d.dataset.del];if(c&&confirm(`Smazat koncept „${c.name}“?`)){concepts.splice(+d.dataset.del,1);store.set('concepts',concepts);renderConcepts()}}});
 $('saveConcept')?.addEventListener('click',()=>{if(!saveConcept())toast('Zatím není co uložit. Zadejte adresu nebo vyberte výlety.')});
 function doClear(saved){for(const m of ['trips','hike']){RES[m]={items:[],shown:0};store.set('res-'+m,RES[m])}catFilter.clear();
- addr=null;store.set('addr',null);$('loc').value='';showAddr();radCircle?.remove();radCircle=null;favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);
+ addr=null;store.set('addr',null);$('loc').value='';showAddr();radCircle?.remove();radCircle=null;favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);EV=null;store.set('events',null);loadEvents();
  setStatus('');render();renderDays();renderClimate();renderPlan();renderFavs();try{renderWeather()}catch(e){}flowState();$('loc').focus();
  toast(saved?`Vymazáno. Výběr je uložený v konceptech jako „${saved}“.`:'Vymazáno, můžete začít znovu.')}
 $('clearBtn').onclick=()=>{if(busy)return;const has=addr||favs.length||planDays.length||R().items.length;
@@ -786,6 +799,70 @@ $('clearDlg').addEventListener('click',e=>{const b=e.target.closest('button[data
  if(a==='save')doClear(saveConcept(true));else if(a==='drop')doClear(null)});
 renderConcepts();
 try{$('fyear').textContent=Math.max(2026,new Date().getFullYear())}catch(e){}
+
+
+// ---------- co se děje během pobytu ----------
+const HOLI={"New Year's Day":'Nový rok',"Good Friday":'Velký pátek',"Easter Sunday":'Velikonoční neděle',"Easter Monday":'Velikonoční pondělí',"Labour Day":'Svátek práce',"Victory in Europe Day":'Den vítězství',"Ascension Day":'Nanebevstoupení Páně',"Whit Monday":'Svatodušní pondělí',"Pentecost":'Letnice',"Whit Sunday":'Letnice',"Bastille Day":'Státní svátek (Den dobytí Bastily)',"National Day":'Státní svátek',"Assumption Day":'Nanebevzetí Panny Marie',"All Saints' Day":'Všech svatých',"Armistice Day":'Den příměří',"Christmas Day":'1. svátek vánoční',"St. Stephen's Day":'2. svátek vánoční (sv. Štěpán)',"Boxing Day":'2. svátek vánoční',"Epiphany":'Tři králové',"Corpus Christi":'Boží tělo',"Immaculate Conception":'Neposkvrněné početí Panny Marie',"Republic Day":'Den republiky',"Liberation Day":'Den osvobození',"Constitution Day":'Den ústavy',"Independence Day":'Den nezávislosti',"Christmas Eve":'Štědrý den',"New Year's Eve":'Silvestr'};
+const HOLITIP={'Bastille Day':'Večer bývají ohňostroje téměř v každém městě, přes den slavnosti a průvody.','National Day':'Často slavnosti, průvody a večerní ohňostroje.','Christmas Day':'Většina obchodů, restaurací i některá muzea mají zavřeno.','New Year\'s Day':'Obchody a mnoho atrakcí má zavřeno, počítejte s klidným dnem.'};
+let EV=store.get('events',null),evBusy=false;
+const evKey=()=>addr?`${addr.lat.toFixed(3)},${addr.lng.toFixed(3)}|${$('arrive').value}|${$('days').value}|${$('radius').value}`:'';
+async function countryCode(){if(addr?.cc)return addr.cc;try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${addr.lat}&lon=${addr.lng}&accept-language=cs`,{},8000);const cc=(r.address?.country_code||'').toUpperCase();if(cc){addr.cc=cc;store.set('addr',addr)}return cc}catch(e){return''}}
+const dayOf=iso=>stayDates().indexOf(iso)+1;
+async function evHolidays(dates){const cc=await countryCode();const out=[];if(cc){const yrs=[...new Set(dates.map(d=>d.slice(0,4)))];
+ for(const y of yrs){try{const r=await getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`,{},8000);for(const x of r||[])if(dates.includes(x.date)&&(x.global!==false||!x.counties))out.push({type:'svatek',title:HOLI[x.name]||x.localName||x.name,sub:x.localName&&x.localName!==(HOLI[x.name]||'')?x.localName:'',note:HOLITIP[x.name]||'Státní svátek: obchody a úřady mohou mít zavřeno, památky bývají plné.',dates:[x.date]})}catch(e){}}}
+ const nye=dates.find(d=>d.endsWith('-12-31'));if(nye)out.push({type:'svatek',title:'Silvestr',note:'O půlnoci ohňostroje ve městech, restaurace je dobré rezervovat předem.',dates:[nye],time:'23:30'});
+ return out}
+async function gEvSearch(q,rad){const r=Math.min(rad,35);const dLat=r/111,dLng=r/(111*Math.cos(addr.lat*Math.PI/180));
+ const res=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.id,places.displayName,places.location,places.regularOpeningHours,places.googleMapsUri,places.primaryType,places.formattedAddress'},body:JSON.stringify({textQuery:q,languageCode:'cs',maxResultCount:20,locationRestriction:{rectangle:{low:{latitude:addr.lat-dLat,longitude:addr.lng-dLng},high:{latitude:addr.lat+dLat,longitude:addr.lng+dLng}}}})});
+ if(!res.ok)throw new Error('g');return (await res.json()).places||[]}
+const DOWCZ=['neděli','pondělí','úterý','středu','čtvrtek','pátek','sobotu'];
+const hm=(h,m)=>`${h}:${String(m||0).padStart(2,'0')}`;
+async function evMarkets(dates,rad){if(!GKEY)return[];const seen=new Set();const out=[];
+ for(const q of ['weekly market','farmers market','marché provençal']){let ps=[];try{ps=await gEvSearch(q,rad)}catch(e){continue}
+  for(const p of ps){if(seen.has(p.id)||!p.location)continue;seen.add(p.id);const nm=p.displayName?.text||'';if(!/market|marché|mercato|mercado|markt|trh|tržnice|halles/i.test(nm+' '+(p.primaryType||'')))continue;
+   const per=p.regularOpeningHours?.periods||[];const days=[...new Set(per.map(x=>x.open?.day).filter(x=>x!=null))];if(!days.length||days.length>4)continue;
+   const md=dates.filter(d=>days.includes(new Date(d+'T12:00').getDay()));if(!md.length)continue;
+   const pp=per.find(x=>x.open);const time=pp?`${hm(pp.open.hour,pp.open.minute)}${pp.close?'–'+hm(pp.close.hour,pp.close.minute):''}`:'';
+   const air=hav(addr,{lat:p.location.latitude,lng:p.location.longitude});
+   out.push({type:'trh',title:nm,note:`Koná se každou ${days.sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DOWCZ[d]).join(', ')}${time?', obvykle '+time:''}. Ideální na ranní nákup místních dobrot.`,dates:md,time:pp?hm(pp.open.hour,pp.open.minute):'',place:p.formattedAddress||'',air,link:p.googleMapsUri||''})}}
+ return out.sort((a,b)=>a.air-b.air).slice(0,10)}
+async function evXmas(dates,rad){const xd=dates.filter(d=>{const m=+d.slice(5,7),dd=+d.slice(8,10);return (m===11&&dd>=20)||(m===12&&dd<=31)||(m===1&&dd<=6)});if(!xd.length||!GKEY)return[];
+ let ps=[];try{ps=await gEvSearch('christmas market',rad)}catch(e){return[]}
+ return ps.filter(p=>p.location&&/christmas|noël|noel|weihnacht|vánoč|natale|navidad|advent/i.test(p.displayName?.text||'')).slice(0,6).map(p=>({type:'vanoce',title:p.displayName.text,note:'Vánoční trhy: svařák, dárky a světla. Přesné dny a hodiny si ověřte, často končí kolem Vánoc.',dates:xd.filter(d=>d<=d.slice(0,4)+'-12-24'||d.slice(5,7)==='01').slice(0,30),place:p.formattedAddress||'',air:hav(addr,{lat:p.location.latitude,lng:p.location.longitude}),link:p.googleMapsUri||''}))}
+async function evFestivals(dates,rad){const a=dates[0],b=dates[dates.length-1];const months=[...new Set(dates.map(d=>+d.slice(5,7)))];
+ const q=`SELECT ?item ?itemLabel ?itemDescription (MIN(?st) AS ?start) (MAX(?en) AS ?end) (SAMPLE(?mo) AS ?month) (SAMPLE(?lc) AS ?loc) (SAMPLE(?web) AS ?url) WHERE {
+ SERVICE wikibase:around { ?item wdt:P625 ?lc . bd:serviceParam wikibase:center "Point(${addr.lng} ${addr.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${Math.min(rad,60)}" . }
+ ?item wdt:P31/wdt:P279* ?cls . VALUES ?cls { wd:Q132241 wd:Q1656682 wd:Q2416217 wd:Q868557 wd:Q15275719 }
+ OPTIONAL { ?item wdt:P580 ?st } OPTIONAL { ?item wdt:P582 ?en } OPTIONAL { ?item wdt:P585 ?st } OPTIONAL { ?item wdt:P2922 ?mo } OPTIONAL { ?item wdt:P856 ?web }
+ SERVICE wikibase:label { bd:serviceParam wikibase:language "cs,en,fr,de,it,es" . ?item rdfs:label ?itemLabel . ?item schema:description ?itemDescription . }
+} GROUP BY ?item ?itemLabel ?itemDescription LIMIT 200`;
+ let j2;try{j2=await getJSON(`${API.wdqs}?format=json&query=${encodeURIComponent(q)}`,{headers:{Accept:'application/sparql-results+json'}},25000)}catch(e){return[]}
+ const MON={1:'leden',2:'únor',3:'březen',4:'duben',5:'květen',6:'červen',7:'červenec',8:'srpen',9:'září',10:'říjen',11:'listopad',12:'prosinec'};const out=[];
+ for(const x of j2.results?.bindings||[]){const name=x.itemLabel?.value;if(!name||/^Q\d+$/.test(name))continue;const st=x.start?.value?.slice(0,10),en=(x.end?.value||x.start?.value||'').slice(0,10);
+  const moQ=x.month?.value?.split('/').pop();const moN={Q108:1,Q109:2,Q110:3,Q118:4,Q119:5,Q120:6,Q121:7,Q122:8,Q123:9,Q124:10,Q125:11,Q126:12}[moQ];
+  const desc=czKind(x.itemDescription?.value)||'festival';
+  if(st&&st<=b&&en>=a){const ds=dates.filter(d=>d>=st&&d<=en);out.push({type:'festival',title:name,note:`${desc[0].toUpperCase()+desc.slice(1)} v termínu vašeho pobytu.`,dates:ds.length?ds:[a],link:x.url?.value||''})}
+  else if(!st&&moN&&months.includes(moN))out.push({type:'festival',title:name,note:`${desc[0].toUpperCase()+desc.slice(1)}, obvykle se koná v měsíci ${MON[moN]}. Přesný termín si ověřte.`,dates:dates.filter(d=>+d.slice(5,7)===moN).slice(0,1),fuzzy:true,link:x.url?.value||''})}
+ return out.slice(0,12)}
+async function loadEvents(force){const box=$('evList');if(!box)return;const dates=stayDates();
+ if(!addr||!dates.length){box.innerHTML='<p class="mut">Zadejte adresu ubytování a datum příjezdu, a my najdeme, co se v okolí během pobytu děje.</p>';return}
+ const key=evKey();if(!force&&EV&&EV.key===key){renderEvents();return}if(evBusy)return;evBusy=true;
+ box.innerHTML='<p class="mut">Zjišťujeme svátky, trhy a akce v okolí ve vašem termínu…</p>';const rad=+$('radius').value;
+ const parts=await Promise.all([evHolidays(dates),evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])]);
+ EV={key,items:parts.flat()};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
+const EVT={svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
+function evShort(d){const x=new Date(d+'T12:00');return x.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}
+function renderEvents(){const box=$('evList');if(!box)return;const it=EV?.items||[];
+ if(!it.length){box.innerHTML='<p class="mut">V tomto termínu jsme v okolí nenašli žádné svátky ani pravidelné akce. Zkuste větší dosah nebo se podívejte na web místního infocentra.</p>';return}
+ const order=['svatek','festival','vanoce','trh'];const sorted=[...it].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)||String(a.dates[0]).localeCompare(b.dates[0]));
+ box.innerHTML=sorted.map((e,k)=>{const t=EVT[e.type];const idx=it.indexOf(e);return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}
+  <div class="evdates"><span class="small mut">${e.fuzzy?'Termín':'Kdy'}:</span>${e.dates.slice(0,10).map(d=>`<button type="button" class="evd" data-ev="${idx}" data-date="${d}" title="Přidat do vlastního programu na tento den">${esc(evShort(d))} <b>+</b></button>`).join('')}${e.dates.length>10?`<span class="small mut">a dalších ${e.dates.length-10}</span>`:''}</div>
+  ${safeUrl(e.link)?`<a class="small" href="${esc(e.link)}" target="_blank" rel="noopener">Více informací</a>`:''}</article>`}).join('')}
+$('evList')?.addEventListener('click',e=>{const b=e.target.closest('.evd');if(!b)return;const ev=EV?.items?.[+b.dataset.ev];const day=dayOf(b.dataset.date);if(!ev||!day)return;
+ if(fixed.some(f=>f.day===day&&f.text===ev.title)){toast('Tahle akce už v programu je.');return}
+ fixed.push({day,time:ev.time||'',text:ev.title,place:ev.place||''});fixed.sort((a,b)=>a.day-b.day||String(a.time).localeCompare(b.time));store.set('fixed',fixed);renderDays();b.classList.add('on');toast(`Přidáno do programu na den ${day}: ${ev.title}`)});
+$('evReload')?.addEventListener('click',()=>loadEvents(true));
+function dayEvents(n){const d=stayDates()[n-1];if(!d||!EV?.items)return[];return EV.items.filter(e=>e.dates.includes(d)&&!e.fuzzy)}
 
 // ---------- vlastní tipy ----------
 function renderOwn(){if(own.length)$('ownBox').open=true;$('ownList').innerHTML=own.length?own.map((o,k)=>`<div class="own"><span class="dot" style="background:${(CAT[o.category]||{c:'#888'}).c}"></span><div><b>${esc(o.name)}</b>${esc([o.place,CAT[o.category]?.l,carOf(o)?carOf(o).km+' km':''].filter(Boolean).join(' · '))}</div><button data-orm="${k}" aria-label="Odebrat tip">×</button></div>`).join(''):'<p class="small mut">Zatím žádné vlastní tipy.</p>';
@@ -799,7 +876,7 @@ $('ownForm').addEventListener('submit',async e=>{e.preventDefault();const name=$
 // ---------- počasí (Open-Meteo) ----------
 const WMO=c=>c===0?['Jasno','sun']:c<=2?[c===1?'Skoro jasno':'Polojasno','partly']:c===3?['Zataženo','cloud']:c<=48?['Mlha','fog']:c<=57?['Mrholení','rain']:c<=67?['Déšť','rain']:c<=77?['Sněžení','snow']:c<=82?['Přeháňky','showers']:c<=86?['Sněhové přeháňky','snow']:['Bouřky','storm'];
 function stayDates(){const a=$('arrive').value;if(!a)return[];const d0=new Date(a+'T12:00');return Array.from({length:Math.max(1,Math.min(60,+$('days').value||1))},(_,k)=>{const d=new Date(d0);d.setDate(d.getDate()+k);return isoLocal(d)})}
-async function loadWeather(){if(!addr){return}const dates=stayDates();$('wxInfo').textContent='Načítám počasí…';
+async function loadWeather(){if(!addr){return}setTimeout(()=>loadEvents(),0);const dates=stayDates();$('wxInfo').textContent='Načítám počasí…';
  try{const f=await getJSON(`${API.meteo}?latitude=${addr.lat}&longitude=${addr.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max&timezone=auto&forecast_days=16`);
   const days={};(f.daily?.time||[]).forEach((t,i)=>{days[t]={date:t,code:f.daily.weather_code[i],tmax:Math.round(f.daily.temperature_2m_max[i]),tmin:Math.round(f.daily.temperature_2m_min[i]),pp:f.daily.precipitation_probability_max?.[i],ps:f.daily.precipitation_sum?.[i],gust:Math.round(f.daily.wind_gusts_10m_max?.[i]??0),src:'předpověď'}});
   const missing=dates.filter(d=>!days[d]);let clim=null;
@@ -912,6 +989,7 @@ function renderPlan(){$('planWrap').hidden=!planDays.length;try{flowState()}catc
  $('dayList').innerHTML=planDays.map(x=>{const gm=x.stops?.length?(addr?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${addr.lat},${addr.lng}&waypoints=${x.stops.map(s=>`${s.lat},${s.lng}`).join('%7C')}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${x.stops[x.stops.length-1].lat},${x.stops[x.stops.length-1].lng}${x.stops.length>1?'&waypoints='+x.stops.slice(0,-1).map(s=>`${s.lat},${s.lng}`).join('%7C'):''}&travelmode=driving`):'';
   return `<div class="day${x.off?' off':''}${selDay===x.day?' sel':''}" data-day="${x.day}"><div class="d">${esc(x.day)}<small>den</small>${x.weather?`<div class="dwx">${wxIcon(x.icon,48)}${x.tmax!=null?`<span>${esc(x.tmax)}°<i> / ${esc(x.tmin)}°</i></span>`:''}</div>`:''}</div>
   <div>${dayDate(x.day)?`<div class="ddate">${esc(longDate(dayDate(x.day)))}</div>`:''}<h3>${x.off?'Volno – neplánováno':esc(x.title)}</h3>
+  ${(()=>{const de=dayEvents(x.day).filter(e=>!(x.fix||[]).some(f=>f.text===e.title));return de.length?`<div class="devs">${de.map(e=>`<span><b>${EVT[e.type][0]}:</b> ${esc(e.title)}</span>`).join('')}</div>`:''})()}
   ${x.fix?.length?`<div class="fixd">${x.fix.map(f=>`<span><b>${esc(f.time||'Během dne')}</b> · ${esc(f.text)}${f.place?' – '+esc(f.place):''}</span>`).join('')}</div>`:''}
   ${x.weather&&!x.off?`<span class="wxb ${x.fit}">${FIT[x.fit]} · ${esc(x.weather)} · ${x.src==='loni'?'jako loni':'předpověď'}</span>`:''}
   ${x.off?'':`${x.fit_why?`<p class="small mut" style="margin-bottom:4px">${esc(x.fit_why)}</p>`:''}<p>${esc(x.plan||'')}</p>`}
@@ -1023,6 +1101,7 @@ if(GKEY&&/[?&]gtest/.test(location.search)){(async()=>{const out=[];
  try{const r=await fetch(`https://tile.googleapis.com/v1/createSession?key=${encodeURIComponent(GKEY)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mapType:'roadmap',language:'cs-CZ',region:'CZ'})});const t=await r.json().catch(()=>({}));out.push('Map Tiles API: '+(r.ok?'OK':'CHYBA '+r.status+' – '+(t.error?.message||'')))}catch(e){out.push('Map Tiles API: nedostupné ('+e.message+')')}
  try{const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.id'},body:JSON.stringify({textQuery:'restaurant Avignon',maxResultCount:1})});const t=await r.json().catch(()=>({}));out.push('Places API (New): '+(r.ok?'OK':'CHYBA '+r.status+' – '+(t.error?.message||'')))}catch(e){out.push('Places API (New): nedostupné ('+e.message+')')}
  const b=document.createElement('pre');b.id='gdiag';b.style.cssText='white-space:pre-wrap;background:#fff3cd;color:#222;padding:12px 16px;margin:0;font-size:14px';b.textContent='Test Google: \n'+out.join('\n');document.body.prepend(b)})()}
+if(EV)setTimeout(renderEvents,0);else setTimeout(()=>loadEvents(),300);
 initMap();render();renderDays();renderClimate();renderPlan();if(weather)renderWeather();if(addr)loadWeather();netFail();
 }
 
