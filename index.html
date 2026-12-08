@@ -48,6 +48,13 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 </header>
 
 <style>
+.flow{position:sticky;top:0;z-index:1500;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.flowin{display:flex;gap:6px;padding:8px max(5vw,16px);overflow-x:auto}
+.fs{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);padding:6px 14px 6px 6px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;min-height:44px}
+.fs:hover{background:var(--panel)}.fs i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:800}
+.fs.done i{background:var(--deep);color:#fff}.fs small{display:inline-block;margin-left:6px;background:var(--sun);color:#10262c;border-radius:999px;padding:0 8px;font-size:12px}
+.fs small:empty{display:none}
+html{scroll-padding-top:70px}
 .main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;gap:18px}
@@ -88,7 +95,14 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .home{width:24px;height:24px;border-radius:6px;background:var(--deep);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 </style>
 <div class="netb" id="netBanner" hidden><div class="wrap"><b>Tady se aplikace nemůže připojit k mapám, adresám ani počasí.</b> Takhle to vypadá třeba uvnitř claude.ai, kde stránky nesmí na internet. Stáhněte si aplikaci a otevřete ji v prohlížeči. Pak funguje všechno včetně fotek. <button class="go" id="selfDl" type="button">Stáhnout aplikaci</button></div></div>
-<section class="band" style="padding-top:clamp(20px,3vw,36px)">
+<nav class="flow" aria-label="Postup">
+ <div class="wrap flowin">
+  <a href="#hledat" class="fs" data-step="1"><i>1</i><span>Kde a co hledáte</span></a>
+  <a href="#results" class="fs" data-step="2"><i>2</i><span>Vyberte výlety<small id="navFav"></small></span></a>
+  <a href="#plan" class="fs" data-step="3"><i>3</i><span>Plán pobytu</span></a>
+ </div>
+</nav>
+<section class="band" id="hledat" style="padding-top:clamp(20px,3vw,36px)">
  <div class="wrap main">
   <form id="form" autocomplete="off">
    <div class="f combo">
@@ -120,7 +134,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
     <label class="chk"><input type="checkbox" id="hLoop"> Jen okruhy (návrat k autu)</label>
    </div>
 
-   <label class="f"><span id="countLbl">Kolik tipů najednou</span>
+   <label class="f" hidden><span id="countLbl">Kolik tipů najednou</span>
     <select id="count"><option>8</option><option selected>12</option><option>20</option></select>
    </label>
    <button class="go" id="go" type="submit">Najít výlety</button>
@@ -151,8 +165,18 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .chead{display:flex;gap:10px;align-items:flex-start}
 .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
 .chead h3{font-size:20px;font-weight:800;flex:1}
-.star{flex:none;border:0;background:transparent;cursor:pointer;width:44px;height:44px;margin:-8px -8px 0 0;display:grid;place-items:center;color:var(--mut)}
-.star svg{width:24px;height:24px}.star[aria-pressed=true]{color:var(--sun)}.star[aria-pressed=true] path{fill:currentColor}
+.star{flex:none;border:1.5px solid var(--line);background:var(--card);cursor:pointer;min-height:40px;padding:4px 12px 4px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:800;font-size:14px;white-space:nowrap;margin-top:-4px}
+.star:hover{border-color:var(--sun)}.star svg{color:#c98a00}
+.star[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#10262c}
+.hint{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:color-mix(in srgb,var(--sun) 18%,var(--card));border:1.5px solid var(--sun);border-radius:16px;padding:14px 18px;margin-bottom:18px}
+.hint>div{flex:1 1 260px}.hint b{font-size:16px}.hint p{margin:2px 0 0;font-size:14px;color:var(--mut)}.hstar{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--card)}
+.hgo{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#10262c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.3s;z-index:2000;max-width:92vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0 4px;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--card);border-radius:12px;padding:12px 14px 12px 50px;position:relative;font-size:14px;counter-increment:s}.steps li b{display:block;font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.star svg{width:20px;height:20px}.star[aria-pressed=true] path{fill:currentColor}
 .where{font-size:14px;color:var(--mut);margin-top:-6px}.where b{color:var(--ink);white-space:nowrap}
 .card p{margin:0}
 .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:14px;background:var(--panel);border-radius:10px;padding:10px 12px;margin:0}
@@ -172,8 +196,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .more{display:flex;justify-content:center;margin-top:24px}
 .empty{padding:28px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mut);grid-column:1/-1}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
-.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:36px;background:var(--panel);border-radius:18px;padding:20px}
-@media(max-width:800px){.side{grid-template-columns:minmax(0,1fr)}}
+.side{margin-top:36px;background:var(--panel);border-radius:18px;padding:16px 20px}.side summary{cursor:pointer;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sidein{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:12px}
+@media(max-width:800px){.sidein{grid-template-columns:minmax(0,1fr)}}
 .side h3{font-size:22px;font-weight:800}
 .ownlist{display:grid;gap:8px;margin-top:12px}
 .own{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px}
@@ -189,6 +214,11 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
     <select id="sort"><option value="score">Podle zajímavosti</option><option value="dist">Podle vzdálenosti</option><option value="cat">Podle kategorie</option></select>
    </label>
   </div>
+  <div class="hint" id="hint" hidden>
+   <span class="hstar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="#f2b134" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+   <div><b>Líbí se vám nějaký výlet? Klikněte u něj na „Do plánu“.</b><p>Vybrané výlety pak v Plánu pobytu jedním kliknutím rozdělíme do dnů podle počasí.</p></div>
+   <a href="#plan" class="go hgo" id="hintGo">Přejít na plán (<span id="favCount">0</span>)</a>
+  </div>
   <div class="loading" id="loading" hidden role="status" aria-live="polite">
    <svg class="ld-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><g class="ld-needle"><path d="M32 10l6 22h-12z" fill="#e4572e"/><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".55"/></g><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>
    <div><b id="ldText">Prosíme o chvilku strpení, hledáme pro vás to nejlepší z okolí…</b><p id="ldSub">Procházíme mapy, průvodce a fotky. Obvykle to trvá jen pár desítek vteřin.</p></div>
@@ -196,7 +226,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
   <div class="grid" id="grid"><div class="empty">Zadejte adresu ubytování a klikněte na Najít výlety.</div></div>
   <div class="more"><button class="ghost" id="moreBtn" hidden>Ukázat další</button></div>
 
-  <div class="side">
+  <details class="side" id="ownBox">
+   <summary><b>Chybí vám tu něco?</b> Přidejte vlastní tip – objeví se mezi výsledky, na mapě i v plánu.</summary>
+   <div class="sidein">
    <div>
     <h3>Vlastní tipy</h3>
     <p class="small mut" style="margin:4px 0 12px">Máte něco vyhlédnuté? Přidejte to. Tip se objeví mezi výsledky, na mapě i v plánu pobytu.</p>
@@ -215,7 +247,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
     </form>
    </div>
    <div><h3>Moje tipy</h3><div class="ownlist" id="ownList"></div></div>
-  </div>
+   </div>
+  </details>
  </div>
 </section>
 
@@ -267,7 +300,12 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 <section class="band plan" id="plan">
  <div class="wrap">
   <h2>Plán pobytu</h2>
-  <p class="mut" style="margin:8px 0 0;max-width:68ch">Hvězdičkou si uložte výlety, které chcete. Plán je rozdělí do dnů podle počasí: za hezka ven, za deště dovnitř. Spočítá trasy autem a přidá oběd v okolí.</p>
+  <ol class="steps">
+   <li><b>Vyberte výlety</b>U výletů, které chcete zažít, klikněte na „Do plánu“ (hvězdička).</li>
+   <li><b>Zkontrolujte dny</b>Vypněte dny, kdy nic plánovat nechcete, a doplňte vlastní program.</li>
+   <li><b>Klikněte na Rozplánovat</b>Výlety rozdělíme podle počasí, spočítáme trasy a přidáme oběd.</li>
+  </ol>
+  <h3 class="sub" style="margin-top:14px">Vybrané výlety</h3>
   <div class="favs" id="favs"></div>
 
   <h3 class="sub">Počasí</h3>
@@ -298,7 +336,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
    <div class="planmap"><div class="map sm" id="pmap"></div><p class="small mut" id="pmapInfo" style="margin:8px 4px 0">Klepněte na den a uvidíte jeho trasu.</p></div>
   </div>
 
-  <div class="exp" id="export">
+  <div class="exp" id="export" hidden>
    <h3 class="sub" style="margin-top:0">Export a záloha</h3>
    <p class="small mut" style="margin:2px 0 12px">Stáhněte si plán, tipy nebo zálohu všeho. Ze zálohy jde vše obnovit na jiném zařízení.</p>
    <div class="expb">
@@ -457,7 +495,7 @@ function card({it,id,n,own:isOwn}){const c=CAT[it.category]||{l:'Tip',c:'#888'};
   ${it.michelin?`<span class="mich">Michelin ${'★'.repeat(it.michelin)}</span>`:''}${safeUrl(it.img)?`<span class="photo" style="background-image:url('${esc(safeUrl(it.img))}')" role="img" aria-label="Fotografie: ${esc(it.name)}"></span>`:`<span class="photo nophoto" style="--c:${c.c}"><span>${esc(it.kind||c.l)}</span></span>`}
   ${(it.gallery||[]).filter(g=>g.src!==it.img).length?`<div class="gal">${(it.gallery||[]).filter(g=>g.src!==it.img).slice(0,3).map(g=>`<button type="button" data-pic="${esc(safeUrl(g.src))}" style="background-image:url('${esc(safeUrl(g.src))}')" aria-label="Zobrazit další fotku"></button>`).join('')}<a class="src" href="${esc(safeUrl((it.gallery||[])[0]?.page))}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a></div>`:''}
   <div class="cb">
-  <div class="chead"><span class="num" style="background:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}" aria-label="Uložit do plánu">${starSvg}</button></div>
+  <div class="chead"><span class="num" style="background:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}">${starSvg}${isFav(it)?'V plánu':'Do plánu'}</button></div>
   <div class="where">${isOwn?'<span class="ownbadge">Vlastní tip</span>':''}<span class="tag" style="background:${c.c}">${esc(c.l)}</span> ${esc(it.place||'')}${dirTxt(it)?' · na '+dirTxt(it):''}${car?` · <b>autem ${car.est?'cca ':''}${car.km} km · ${fmtMin(car.min)}</b>`:''}</div>
   ${it.desc?`<p>${esc(it.desc)}</p>`:it.note?'':`<p class="mut small">${esc(it.kind?it.kind[0].toUpperCase()+it.kind.slice(1):'')}${it.wdDesc?' – '+esc(it.wdDesc):''}</p>`}
   ${it.note?`<p class="tip"><b>Poznámka:</b> ${esc(it.note)}</p>`:''}
@@ -475,13 +513,15 @@ function render(){const v=visible(),S=R();
  $('grid').querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>toggleFav(getIt(b.dataset.fav)));
  $('grid').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const ph=b.closest('.card').querySelector('.photo');const cur=ph.style.backgroundImage;ph.style.backgroundImage=b.style.backgroundImage;b.style.backgroundImage=cur});
  $('moreBtn').hidden=!(S.shown<S.items.length);$('moreBtn').textContent=`Ukázat další (${S.items.length-S.shown})`;
- drawMarkers();renderFavs();renderOwn()}
+ drawMarkers();renderFavs();renderOwn();$('hint').hidden=!v.length;$('favCount').textContent=favs.length;flowState()}
+function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="3"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
 $('sort').onchange=render;
 $('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));render();await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render()};
 
 const slim=it=>{const{geom,...rest}=it;return rest};
-function toggleFav(it){if(!it)return;if(isFav(it))favs=favs.filter(f=>f.key!==it.key);else favs.push(slim(it));store.set('favs',favs);render()}
-function renderFavs(){$('favs').innerHTML=favs.length?favs.map((f,i)=>`<span class="fav">${esc(f.name)}<button data-rm="${i}" aria-label="Odebrat">×</button></span>`).join(''):'<span class="mut small">Zatím nic uloženého. Bez uložených tipů se plán sestaví z nejzajímavějších výsledků.</span>';
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+function toggleFav(it){if(!it)return;const was=isFav(it);if(was)favs=favs.filter(f=>f.key!==it.key);else favs.push(slim(it));store.set('favs',favs);render();toast(was?`Odebráno z plánu: ${it.name}`:`Přidáno do plánu: ${it.name} (vybráno ${favs.length})`)}
+function renderFavs(){$('favs').innerHTML=favs.length?favs.map((f,i)=>`<span class="fav">${esc(f.name)}<button data-rm="${i}" aria-label="Odebrat">×</button></span>`).join(''):'<span class="mut small">Zatím jste nic nevybrali. Klikněte u výletů na „Do plánu“. Když nic nevyberete, plán se sestaví z nejzajímavějších výsledků.</span>';
  $('favs').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{favs.splice(+b.dataset.rm,1);store.set('favs',favs);render()})}
 
 // ---------- vyhledávání výletů (Overpass) ----------
@@ -526,7 +566,7 @@ async function michelinWD(rad){const q=`SELECT ?item ?itemLabel ?itemDescription
 const OSMCATS=['gastro','vino','vyhlidky','adrenalin','deti','voda'];
 function interleave(list,cats){const per={};const seen=new Set();for(const it of list){const ks=[it.key,it.name.toLowerCase(),it.wikidata&&'wd/'+it.wikidata].filter(Boolean);if(ks.some(x=>seen.has(x)))continue;ks.forEach(x=>seen.add(x));(per[it.category]=per[it.category]||[]).push(it)}
  for(const c in per)per[c].sort((a,b)=>b.score-a.score);const order=cats.concat(Object.keys(per).filter(c=>!cats.includes(c)));const out=[];for(let k=0;k<200;k++){let any=false;for(const c of order){const it=per[c]?.[k];if(it){out.push(it);any=true}}if(!any)break}return out}
-async function searchTrips(){const cats=vals('cat');if(!cats.length){setStatus('Vyberte aspoň jednu kategorii.',true);return null}
+async function searchTrips(){const cats=vals('cat');if($('who').value==='deti'&&cats.length&&!cats.includes('deti'))cats.push('deti');if(!cats.length){setStatus('Vyberte aspoň jednu kategorii.',true);return null}
  const rad=+$('radius').value;const all=[];let wdOk=0;
  const osmC=cats.filter(c=>OSMCATS.includes(c));
  const osm=osmC.length?(async()=>{const A=`(around:${rad*1000},${addr.lat},${addr.lng})`,G=`(around:${Math.min(rad,15)*1000},${addr.lat},${addr.lng})`,W=rad>25?'["wikidata"]':'';
@@ -632,7 +672,7 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  finally{busy=false;$('go').disabled=false;ldStop('loading')}});
 
 // ---------- vlastní tipy ----------
-function renderOwn(){$('ownList').innerHTML=own.length?own.map((o,k)=>`<div class="own"><span class="dot" style="background:${(CAT[o.category]||{c:'#888'}).c}"></span><div><b>${esc(o.name)}</b>${esc([o.place,CAT[o.category]?.l,carOf(o)?carOf(o).km+' km':''].filter(Boolean).join(' · '))}</div><button data-orm="${k}" aria-label="Odebrat tip">×</button></div>`).join(''):'<p class="small mut">Zatím žádné vlastní tipy.</p>';
+function renderOwn(){if(own.length)$('ownBox').open=true;$('ownList').innerHTML=own.length?own.map((o,k)=>`<div class="own"><span class="dot" style="background:${(CAT[o.category]||{c:'#888'}).c}"></span><div><b>${esc(o.name)}</b>${esc([o.place,CAT[o.category]?.l,carOf(o)?carOf(o).km+' km':''].filter(Boolean).join(' · '))}</div><button data-orm="${k}" aria-label="Odebrat tip">×</button></div>`).join(''):'<p class="small mut">Zatím žádné vlastní tipy.</p>';
  $('ownList').querySelectorAll('[data-orm]').forEach(b=>b.onclick=()=>{own.splice(+b.dataset.orm,1);store.set('own',own);render()})}
 $('ownForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('oName').value.trim();if(!name)return;
  const o={key:'own/'+Date.now(),name,category:$('oCat').value,note:$('oNote').value.trim(),indoor:$('oIn').value==='in',visit:Math.round((+$('oDur').value||2)*60),duration:(+$('oDur').value||2)+' h',place:ownPlace?.label?.split(',')[0]||$('oPlace').value.split(',')[0].trim(),lat:ownPlace?.lat??NaN,lng:ownPlace?.lng??NaN,score:99};
@@ -752,7 +792,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
 
 function renderClimate(){const c=planClimate;$('climate').innerHTML=c?`<dl class="clim">${[['Den',c.day_temp],['Noc',c.night_temp],['Deštivé dny',c.rain_days],['Vítr',c.wind],['Délka dne',c.daylight]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${c.note?`<p class="climnote small mut">${esc(c.note)}</p>`:''}`:''}
 let selDay=null;
-function renderPlan(){$('planWrap').hidden=!planDays.length;
+function renderPlan(){$('planWrap').hidden=!planDays.length;try{flowState()}catch(e){}
  $('dayList').innerHTML=planDays.map(x=>{const gm=x.stops?.length?`https://www.google.com/maps/dir/?api=1&origin=${addr?.lat},${addr?.lng}&destination=${addr?.lat},${addr?.lng}&waypoints=${x.stops.map(s=>`${s.lat},${s.lng}`).join('%7C')}&travelmode=driving`:'';
   return `<div class="day${x.off?' off':''}${selDay===x.day?' sel':''}" data-day="${x.day}"><div class="d">${esc(x.day)}<small>den</small>${x.weather?`<div class="dwx">${wxIcon(x.icon,48)}${x.tmax!=null?`<span>${esc(x.tmax)}°<i> / ${esc(x.tmin)}°</i></span>`:''}</div>`:''}</div>
   <div>${dayDate(x.day)?`<div class="ddate">${esc(longDate(dayDate(x.day)))}</div>`:''}<h3>${x.off?'Volno – neplánováno':esc(x.title)}</h3>
@@ -864,5 +904,6 @@ initMap();render();renderDays();renderClimate();renderPlan();if(weather)renderWe
 }
 
 </script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
