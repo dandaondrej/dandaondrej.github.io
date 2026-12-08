@@ -1,4 +1,4 @@
-# Vyhledávač výletů
+# Výletníček
 
 Webová aplikace, která najde výlety v okolí ubytování a rozplánuje pobyt podle počasí.
 
