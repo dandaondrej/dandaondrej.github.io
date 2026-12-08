@@ -163,6 +163,11 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .links a,.links button{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;border:0;cursor:pointer}
 .links a:hover,.links button:hover{background:var(--line)}
 .wxi{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--sun);color:#10262c}.wxi.in{background:#5e6b7d;color:#fff}
+.loading{display:flex;gap:18px;align-items:center;background:var(--panel);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.loading b{font-size:18px;display:block;transition:opacity .4s}.loading p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.ld-ico{width:56px;height:56px;flex:none;color:var(--deep)}.ld-needle{transform-origin:32px 32px;animation:ldspin 2.4s ease-in-out infinite}
+@keyframes ldspin{0%{transform:rotate(-30deg)}50%{transform:rotate(200deg)}100%{transform:rotate(330deg)}}
+:root{--x:0}@media(prefers-color-scheme:dark){.ld-ico{color:var(--sun)}}
 .more{display:flex;justify-content:center;margin-top:24px}
 .empty{padding:28px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mut);grid-column:1/-1}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
@@ -182,6 +187,10 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
    <label class="small mut" style="display:flex;gap:8px;align-items:center">Řadit
     <select id="sort"><option value="score">Podle zajímavosti</option><option value="dist">Podle vzdálenosti</option><option value="cat">Podle kategorie</option></select>
    </label>
+  </div>
+  <div class="loading" id="loading" hidden role="status" aria-live="polite">
+   <svg class="ld-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><g class="ld-needle"><path d="M32 10l6 22h-12z" fill="#e4572e"/><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".55"/></g><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>
+   <div><b id="ldText">Prosíme o chvilku strpení, hledáme pro vás to nejlepší z okolí…</b><p id="ldSub">Procházíme mapy, průvodce a fotky. Obvykle to trvá jen pár desítek vteřin.</p></div>
   </div>
   <div class="grid" id="grid"><div class="empty">Zadejte adresu ubytování a klikněte na Najít výlety.</div></div>
   <div class="more"><button class="ghost" id="moreBtn" hidden>Ukázat další</button></div>
@@ -279,6 +288,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
   <div class="ownlist" id="fixList" style="max-width:760px"></div>
 
   <button class="go" id="planBtn" style="margin-top:22px">Rozplánovat pobyt</button>
+  <div class="loading" id="planLoading" hidden role="status"><svg class="ld-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><g class="ld-needle"><path d="M32 10l6 22h-12z" fill="#e4572e"/><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".55"/></g><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg><div><b id="plText">Skládáme váš plán na míru…</b><p>Hlídáme počasí, vzdálenosti i čas na oběd.</p></div></div>
   <p class="status" id="planStatus" aria-live="polite"></p>
   <div id="climate"></div>
   <div class="planwrap" id="planWrap" hidden>
@@ -510,9 +520,9 @@ async function searchTrips(){const cats=vals('cat');if(!cats.length){setStatus('
   let q='[out:json][timeout:25];\n';for(const c of osmC){q+=`make cat name="${c}";out;\n(${Q[c].map(s=>s.replace('{A}',A).replace('{G}',G).replace('{W}',W)).join('')});out tags center 80;\n`}
   const j=await overpass(q);const res=[];let cur=null;for(const el of j.elements||[]){if(el.type==='cat'){cur=el.tags.name;continue}if(!cur||!el.tags?.name)continue;const it=fromTags(el,cur);if(it&&it.name)res.push(it)}return res})():null;
  osm?.catch(()=>{});
- setStatus('Hledám zajímavá místa…',false,.15);
+ setStatus('Hledáme to nejlepší z okolí…',false,.15);
  await pool(cats.filter(c=>WDC[c]?.length),3,async c=>{try{all.push(...await wdq(c,rad));wdOk++}catch(e){}});
- if(!wdOk&&osm){setStatus('Hledám v OpenStreetMap…',false,.4);try{all.push(...await osm)}catch(e){throw new Error('all down')}return{items:interleave(all,cats),osm:null,osmC,cats}}
+ if(!wdOk&&osm){setStatus('Hledáme další místa…',false,.4);try{all.push(...await osm)}catch(e){throw new Error('all down')}return{items:interleave(all,cats),osm:null,osmC,cats}}
  return{items:interleave(all,cats),osm,osmC,cats}}
 
 // ---------- turistické trasy ----------
@@ -520,14 +530,14 @@ const NET={lwn:'místní',rwn:'regionální',nwn:'národní',iwn:'mezinárodní'
 function osmcTxt(s){if(!s)return'';const p=String(s).split(':');const col={red:'červená',blue:'modrá',green:'zelená',yellow:'žlutá',white:'bílá',black:'černá',orange:'oranžová',purple:'fialová',brown:'hnědá'};const fg=(p[2]||'').split('_')[0];return [col[fg]||fg,p[0]&&col[p[0]]?'na '+col[p[0]].replace(/á$/,'é'):''].filter(Boolean).join(' ')}
 function lineLen(pts){let s=0;for(let i=1;i<pts.length;i++)s+=hav(pts[i-1],pts[i]);return s}
 async function searchHikes(){const rad=+$('radius').value;const A=`(around:${rad*1000},${addr.lat},${addr.lng})`;
- setStatus('Hledám turistické trasy…',false,.1);
+ setStatus('Hledáme nejkrásnější trasy…',false,.1);
  const j=await overpass(`[out:json][timeout:80];rel["route"="hiking"]["name"]${A};out tags bb 200;`);
  const maxLen=Math.max(...vals('hlen').map(Number).concat([5]));
  let cand=(j.elements||[]).filter(e=>e.tags?.name&&e.bounds&&!/^(iwn|nwn)$/.test(e.tags.network||'')).map(e=>{const b=e.bounds,diag=hav({lat:b.minlat,lng:b.minlon},{lat:b.maxlat,lng:b.maxlon});const dist=parseFloat(String(e.tags.distance||'').replace(',','.'));return{e,diag,dist:isNaN(dist)?null:dist}})
   .filter(x=>x.diag<=maxLen*0.9+1&&(x.dist==null||x.dist<=maxLen+3));
  cand.sort((a,b)=>(b.e.tags.wikidata?1:0)-(a.e.tags.wikidata?1:0)||hav(addr,{lat:(a.e.bounds.minlat+a.e.bounds.maxlat)/2,lng:(a.e.bounds.minlon+a.e.bounds.maxlon)/2})-hav(addr,{lat:(b.e.bounds.minlat+b.e.bounds.maxlat)/2,lng:(b.e.bounds.minlon+b.e.bounds.maxlon)/2}));
  cand=cand.slice(0,40);if(!cand.length)return[];
- setStatus(`Načítám průběh ${cand.length} tras…`,false,.35);
+ setStatus('Mapujeme průběh tras…',false,.35);
  const g=await overpass(`[out:json][timeout:80];rel(id:${cand.map(x=>x.e.id).join(',')});out tags geom;`);
  const hikes=[];
  for(const el of g.elements||[]){const t=el.tags||{};const lines=(el.members||[]).filter(m=>m.type==='way'&&m.geometry&&!/alternative|excursion|approach/.test(m.role||'')).map(m=>m.geometry.map(p=>({lat:p.lat,lng:p.lon})));if(!lines.length)continue;
@@ -539,7 +549,7 @@ async function searchHikes(){const rad=+$('radius').value;const A=`(around:${rad
    web:t.website||'',wikidata:t.wikidata||'',wikipedia:t.wikipedia||'',desc:t['description:cs']||t.description||'',score:(t.wikidata?2:0)+(t.description?1:0),indoor:false,
    hike:{km:Math.round(km*10)/10,loop,mark:osmcTxt(t['osmc:symbol'])||t.colour||'',net:NET[t.network]||'',from:t.from||'',to:t.to||''},kind:`${NET[t.network]?NET[t.network]+' ':''}turistická trasa`,place:t.from||''})}
  // výšky (Open-Meteo elevation, max 100 bodů na dotaz)
- setStatus('Počítám výškové profily…',false,.6);
+ setStatus('Měříme převýšení tras…',false,.6);
  await pool(hikes,3,async h=>{const all=h.lines.flat();const step=Math.max(1,Math.floor(all.length/60));const pts=all.filter((_,i)=>i%step===0).slice(0,100);
   const r=await getJSON(`${API.elev}?latitude=${pts.map(p=>p.lat.toFixed(5)).join(',')}&longitude=${pts.map(p=>p.lng.toFixed(5)).join(',')}`);const el=(r.elevation||[]).filter(Number.isFinite);
   if(el.length){h.hike.range=Math.round(Math.max(...el)-Math.min(...el));h.hike.top=Math.round(Math.max(...el))}});
@@ -571,32 +581,41 @@ async function wiki(items){const todo=items.filter(it=>!it.wikiDone&&(it.wikidat
   if(!title)return;const r=await getJSON(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g,'_'))}`);
   if(r.extract&&!it.desc){it.desc=shortText(r.extract,2);it.descSrc=`Wikipedie (${lang})`}if(r.thumbnail?.source&&!it.img)it.img=r.thumbnail.source;if(r.content_urls?.desktop?.page)it.wiki=r.content_urls.desktop.page})}
 async function placeNames(items){await pool(items.filter(it=>!it.place&&Number.isFinite(it.lat)),3,async it=>{let p={};try{const r=await getJSON(`${API.photon}/reverse?lon=${it.lng}&lat=${it.lat}&limit=1`,{},4000);p=r.features?.[0]?.properties||{}}catch(e){}it.place=p.city||p.town||p.village||p.locality||p.district||p.county||''})}
-async function enrich(items){if(!items.length)return;setStatus('Počítám trasy autem…',false,.75);await osrmTable(items);setStatus('Načítám popisy a fotky…',false,.88);await Promise.all([wiki(items),placeNames(items.slice(0,40))]);setStatus('Hledám fotky…',false,.95);for(const it of items)if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(items);setStatus('',false,null)}
+async function enrich(items){if(!items.length)return;setStatus('Počítáme, jak daleko to máte autem…',false,.75);await osrmTable(items);setStatus('Doplňujeme popisy míst…',false,.88);await Promise.all([wiki(items),placeNames(items.slice(0,40))]);setStatus('Vybíráme ty nejhezčí fotky…',false,.95);for(const it of items)if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(items);setStatus('',false,null)}
+
+// ---------- hezké čekání ----------
+const LD={trips:['Prosíme o chvilku strpení, hledáme pro vás to nejlepší z okolí…','Procházíme hrady, vyhlídky a skryté poklady v okolí…','Ptáme se místních, kam se vyplatí vyrazit…','Vybíráme ty nejhezčí fotky…','Počítáme, jak daleko to máte autem…','Dohledáváme dobré místní podniky…','Ještě chvilku, ladíme poslední detaily…'],
+ hike:['Prosíme o chvilku strpení, hledáme ty nejkrásnější trasy…','Mapujeme stezky, vrcholy a vyhlídky…','Měříme kilometry a převýšení…','Zjišťujeme, které trasy jsou okruhy…','Ještě chvilku, šněrujeme boty…'],
+ plan:['Skládáme váš plán na míru…','Hlídáme počasí, ať jste venku za hezka…','Počítáme trasy autem mezi zastávkami…','Hledáme, kde se cestou dobře najíst…','Dolaďujeme časy, ať nikam nespěcháte…']};
+const ldTimers={};
+function ldStart(id,textId,kind){const el=$(id),tx=$(textId);el.hidden=false;let k=0;tx.textContent=LD[kind][0];clearInterval(ldTimers[id]);
+ ldTimers[id]=setInterval(()=>{k=(k+1)%LD[kind].length;tx.style.opacity=0;setTimeout(()=>{tx.textContent=LD[kind][k];tx.style.opacity=1},350)},3200)}
+function ldStop(id){clearInterval(ldTimers[id]);$(id).hidden=true}
 
 let busy=false;
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;
  if(!addr&&$('loc').value.trim().length>=3){try{const s=(await geocode($('loc').value.trim(),null,undefined,1))[0];if(s){addr={label:$('loc').value.trim(),short:s.short||s.main,lat:s.lat,lng:s.lng};store.set('addr',addr);showAddr();initMap();loadWeather()}}catch(err){}}
  if(!addr){setStatus('Adresu se nepodařilo najít. Vyberte ji z nabídky nebo ji upřesněte.',true);$('loc').focus();return}
- busy=true;$('go').disabled=true;saveForm();
+ busy=true;$('go').disabled=true;saveForm();ldStart('loading','ldText',mode);$('grid').innerHTML='';$('moreBtn').hidden=true;$('results').scrollIntoView({behavior:'smooth'});
  try{const S=R();let res;
   if(mode==='hike'){const items=await searchHikes();res={items,osm:null}}else{res=await searchTrips();if(!res)return}
-  const items=res.items;S.items=items;S.base=addr.short||addr.label;S.shown=Math.min(items.length,+$('count').value);catFilter.clear();
+  const items=res.items;if(items.length)ldStop('loading');S.items=items;S.base=addr.short||addr.label;S.shown=Math.min(items.length,+$('count').value);catFilter.clear();
   const save=()=>store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});
-  render();if(items.length)$('results').scrollIntoView({behavior:'smooth'});
+  render();
   const done=(extra='')=>setStatus(S.items.length?`${mode==='hike'?'Nalezené trasy':'Nalezená místa'}: ${S.items.length}, zobrazeno ${S.shown}.${extra}`:mode==='hike'?'Žádné trasy pro tyto filtry. Zkuste delší trasy, jinou náročnost nebo větší dosah.':'Nic nenalezeno. Zkuste větší dosah nebo jiné kategorie.',!S.items.length);
   if(!items.length&&!res.osm){done();return}
   const shownNow=()=>S.items.slice(0,S.shown);
-  setStatus('Počítám vzdálenosti autem…',false,.5);await osrmTable(shownNow());render();
-  setStatus('Načítám popisy…',false,.65);await Promise.all([wiki(shownNow()),placeNames(shownNow())]);render();
-  setStatus('Hledám fotky…',false,.8);for(const it of shownNow())if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(shownNow());render();save();
+  setStatus('Počítáme, jak daleko to máte autem…',false,.5);await osrmTable(shownNow());render();
+  setStatus('Doplňujeme popisy míst…',false,.65);await Promise.all([wiki(shownNow()),placeNames(shownNow())]);render();
+  setStatus('Vybíráme ty nejhezčí fotky…',false,.8);for(const it of shownNow())if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(shownNow());render();save();
   let extra='';
-  if(res.osm){setStatus(`Dohledávám ${res.osmC.map(c=>CAT[c].l.toLowerCase()).join(', ')}…`,false,.9);
+  if(res.osm){setStatus(`Ještě dohledáváme: ${res.osmC.map(c=>CAT[c].l.toLowerCase()).join(', ')}…`,false,.9);
    try{const more=await res.osm;if(more.length){const before=S.shown;S.items=interleave(S.items.concat(more),res.cats);S.shown=Math.min(S.items.length,before+Math.min(more.length,Math.ceil(+$('count').value/2)));
      await osrmTable(shownNow());await photos(shownNow());render();save()}}
    catch(e){extra=` Služba OpenStreetMap je teď přetížená, chybí: ${res.osmC.map(c=>CAT[c].l).join(', ')}. Zkuste hledání za chvíli zopakovat.`}}
   done(extra)}
  catch(err){setStatus(mode==='hike'?'Služba turistických tras (OpenStreetMap) je teď přetížená. Zkuste to za pár minut, případně s menším dosahem.':'Vyhledávací služby teď neodpovídají. Zkuste to za chvíli.',true)}
- finally{busy=false;$('go').disabled=false}});
+ finally{busy=false;$('go').disabled=false;ldStop('loading')}});
 
 // ---------- vlastní tipy ----------
 function renderOwn(){$('ownList').innerHTML=own.length?own.map((o,k)=>`<div class="own"><span class="dot" style="background:${(CAT[o.category]||{c:'#888'}).c}"></span><div><b>${esc(o.name)}</b>${esc([o.place,CAT[o.category]?.l,carOf(o)?carOf(o).km+' km':''].filter(Boolean).join(' · '))}</div><button data-orm="${k}" aria-label="Odebrat tip">×</button></div>`).join(''):'<p class="small mut">Zatím žádné vlastní tipy.</p>';
@@ -671,7 +690,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
  const meals=src.filter(it=>it.category==='gastro').concat(favs.length?[]:[]);const restPool=RES.trips.items.filter(it=>it.category==='gastro'&&!meals.includes(it));
  const acts=src.filter(it=>it.category!=='gastro');
  if(!acts.length&&!fixed.length){ps.textContent='Nejdřív si vyhledejte nebo uložte výlety.';ps.classList.add('err');return}
- $('planBtn').disabled=true;ps.textContent='Skládám plán podle počasí…';
+ $('planBtn').disabled=true;ps.textContent='';ldStart('planLoading','plText','plan');
  try{if(!weather&&$('arrive').value)await loadWeather();
   const days=Array.from({length:N},(_,k)=>{const n=k+1,d=dayDate(n),w=d?dayWx(isoLocal(d)):null,f=wxFit(w);return{day:n,date:d?d.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'}):'',w,fitScore:f.score,off:blocked.has(n),fix:fixed.filter(x=>x.day===n),items:[]}});
   const cap=d=>d.off?0:Math.max(0,((d.day===1||d.day===N)&&N>2?1:2)-(d.fix.length?1:0));
@@ -684,7 +703,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
   const left=[];for(const it of outd)if(!place(it,'out'))left.push(it);for(const it of ind)if(!place(it,'in'))left.push(it);
   // spojit vzdálené dvojice: když jsou dva výlety dne přes 45 km od sebe a jiný den má volno, přesunout
   for(const d of days)if(d.items.length===2&&hav(d.items[0],d.items[1])>45){const mv=d.items[1];const alt=days.find(x=>x!==d&&x.items.length<cap(x)&&Math.abs(x.fitScore-d.fitScore)<1);if(alt){d.items.pop();alt.items.push(mv)}}
-  const usedMeal=new Set();ps.textContent='Počítám trasy autem…';
+  const usedMeal=new Set();
   for(const d of days){const W=d.w,lab=wxLabel(W);d.weather=lab;d.icon=wxIconKey(W);d.tmax=W?.tmax;d.tmin=W?.tmin;d.src=W?.src;
    const f=wxFit(W);d.fit=f.fit;
    if(d.off){d.title='Volno';continue}
@@ -714,7 +733,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
   renderClimate();renderPlan();ps.textContent=left.length?`Nevešlo se: ${left.map(x=>x.name).join(', ')}. Prodlužte pobyt nebo odeberte některé tipy.`:'';
   $('planWrap').scrollIntoView({behavior:'smooth',block:'start'})}
  catch(e){ps.textContent='Plán se nepodařilo sestavit.';ps.classList.add('err')}
- finally{$('planBtn').disabled=false}};
+ finally{$('planBtn').disabled=false;ldStop('planLoading')}};
 
 function renderClimate(){const c=planClimate;$('climate').innerHTML=c?`<dl class="clim">${[['Den',c.day_temp],['Noc',c.night_temp],['Deštivé dny',c.rain_days],['Vítr',c.wind],['Délka dne',c.daylight]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${c.note?`<p class="climnote small mut">${esc(c.note)}</p>`:''}`:''}
 let selDay=null;
