@@ -91,7 +91,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.ev h3{font-size:18px;margin:4px 0 0}.ev p{margin:0}
 .evtag{align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}.evdates{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .evd{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:14px}.evd:hover{border-color:var(--sun)}.evd.on{background:var(--sun);border-color:var(--sun);color:#0E1626}
-.devs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.devs span{font-size:13px;background:color-mix(in srgb,var(--sun) 20%,var(--card));border-radius:8px;padding:3px 8px}
+.devs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.devs a{font-size:13px;border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--sea,#2E6F73) 14%,var(--card));color:inherit;text-decoration:none}.devs span{font-size:13px;background:color-mix(in srgb,var(--sun) 20%,var(--card));border-radius:8px;padding:3px 8px}
 .gorow{display:flex;flex-wrap:wrap;gap:10px}.gorow .go{flex:1 1 200px}
 .go{background:var(--acc);color:#fff;border:0;border-radius:12px;min-height:52px;font-weight:800;font-size:18px;cursor:pointer;padding:0 22px}
 .go:disabled{opacity:.6;cursor:wait}
@@ -811,7 +811,7 @@ try{$('fyear').textContent=Math.max(2026,new Date().getFullYear())}catch(e){}
 const HOLI={"New Year's Day":'Nový rok',"Good Friday":'Velký pátek',"Easter Sunday":'Velikonoční neděle',"Easter Monday":'Velikonoční pondělí',"Labour Day":'Svátek práce',"Victory in Europe Day":'Den vítězství',"Ascension Day":'Nanebevstoupení Páně',"Whit Monday":'Svatodušní pondělí',"Pentecost":'Letnice',"Whit Sunday":'Letnice',"Bastille Day":'Státní svátek (Den dobytí Bastily)',"National Day":'Státní svátek',"Assumption Day":'Nanebevzetí Panny Marie',"All Saints' Day":'Všech svatých',"Armistice Day":'Den příměří',"Christmas Day":'1. svátek vánoční',"St. Stephen's Day":'2. svátek vánoční (sv. Štěpán)',"Boxing Day":'2. svátek vánoční',"Epiphany":'Tři králové',"Corpus Christi":'Boží tělo',"Immaculate Conception":'Neposkvrněné početí Panny Marie',"Republic Day":'Den republiky',"Liberation Day":'Den osvobození',"Constitution Day":'Den ústavy',"Independence Day":'Den nezávislosti',"Christmas Eve":'Štědrý den',"New Year's Eve":'Silvestr'};
 const HOLITIP={'Bastille Day':'Státní svátek: obchody a úřady mají zavřeno, muzea a památky bývají otevřené a plné.','National Day':'Státní svátek: obchody a úřady mohou mít zavřeno.','Christmas Day':'Většina obchodů, restaurací i některá muzea mají zavřeno.','New Year\'s Day':'Obchody a mnoho atrakcí má zavřeno, počítejte s klidným dnem.'};
 let EV=store.get('events',null),evBusy=false;
-const evKey=()=>addr?`v2|${addr.lat.toFixed(3)},${addr.lng.toFixed(3)}|${$('arrive').value}|${$('days').value}|${$('radius').value}`:'';
+const evKey=()=>addr?`v3|${addr.lat.toFixed(3)},${addr.lng.toFixed(3)}|${$('arrive').value}|${$('days').value}|${$('radius').value}`:'';
 async function countryCode(){if(addr?.cc)return addr.cc;try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${addr.lat}&lon=${addr.lng}&accept-language=cs`,{},8000);const cc=(r.address?.country_code||'').toUpperCase();if(cc){addr.cc=cc;store.set('addr',addr)}return cc}catch(e){return''}}
 const dayOf=iso=>stayDates().indexOf(iso)+1;
 async function evHolidays(dates){const cc=await countryCode();const out=[];if(cc){const yrs=[...new Set(dates.map(d=>d.slice(0,4)))];
@@ -824,7 +824,7 @@ const DOWCZ=['neděli','pondělí','úterý','středu','čtvrtek','pátek','sobo
 const hm=(h,m)=>`${h}:${String(m||0).padStart(2,'0')}`;
 async function evMarkets(dates,rad){if(!GKEY)return[];const seen=new Set();const out=[];
  for(const q of ['weekly market','farmers market','marché','market hall']){let ps=[];try{ps=await gEvSearch(q,rad)}catch(e){continue}
-  for(const p of ps){if(seen.has(p.id)||!p.location)continue;seen.add(p.id);const nm=p.displayName?.text||'';if(!/market|marché|mercato|mercado|markt|trh|tržnice|halles/i.test(nm+' '+(p.primaryType||'')))continue;
+  for(const p of ps){if(seen.has(p.id)||!p.location)continue;seen.add(p.id);const nm=p.displayName?.text||'';if(/th[ée][aâ]tre|theater|cin[ée]ma|kino|museum|musée|parking|hotel|restaurant/i.test(nm))continue;if(!/market|marché|mercato|mercado|markt|trh|tržnice|halles/i.test(nm+' '+(p.primaryType||'')))continue;
    const per=p.regularOpeningHours?.periods||[];const days=[...new Set(per.map(x=>x.open?.day).filter(x=>x!=null))];if(!days.length||days.length>6)continue;
    const md=dates.filter(d=>days.includes(new Date(d+'T12:00').getDay()));if(!md.length)continue;
    const pp=per.find(x=>x.open);const time=pp?`${hm(pp.open.hour,pp.open.minute)}${pp.close?'–'+hm(pp.close.hour,pp.close.minute):''}`:'';
@@ -937,7 +937,8 @@ async function loadEvents(force){const box=$('evList');if(!box)return;const date
  if(!addr||!dates.length){box.innerHTML='<p class="mut">Zadejte adresu ubytování a datum příjezdu, a my najdeme, co se v okolí během pobytu děje.</p>';return}
  const key=evKey();if(!force&&EV&&EV.key===key){renderEvents();return}if(evBusy)return;evBusy=true;
  box.innerHTML='<p class="mut">Zjišťujeme ohňostroje, průvody, svátky a trhy v okolí ve vašem termínu…</p>';const rad=+$('radius').value;
- const parts=await Promise.all([evTrad(dates,rad).catch(()=>[]),evHolidays(dates),evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])]);
+ const first=(await Promise.all([evTrad(dates,rad).catch(()=>[]),evHolidays(dates).catch(()=>[])])).flat();if(first.length){EV={key:'',items:first};renderEvents();box.insertAdjacentHTML('beforeend','<p class="mut small" id="evMoreLoad">Hledáme ještě trhy a festivaly…</p>')}
+ const parts=[first,...await Promise.all([evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])])];
  EV={key,items:parts.flat()};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
 const EVT={ohnostroj:['Ohňostroj','#C0392B'],pruvod:['Průvod','#7a3e9d'],slavnost:['Slavnost','#0E1626'],svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
 function evShort(d){const x=new Date(d+'T12:00');return x.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}
@@ -1082,7 +1083,7 @@ function renderPlan(){$('planWrap').hidden=!planDays.length;try{flowState()}catc
  $('dayList').innerHTML=planDays.map(x=>{const gm=x.stops?.length?(addr?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${addr.lat},${addr.lng}&waypoints=${x.stops.map(s=>`${s.lat},${s.lng}`).join('%7C')}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${x.stops[x.stops.length-1].lat},${x.stops[x.stops.length-1].lng}${x.stops.length>1?'&waypoints='+x.stops.slice(0,-1).map(s=>`${s.lat},${s.lng}`).join('%7C'):''}&travelmode=driving`):'';
   return `<div class="day${x.off?' off':''}${selDay===x.day?' sel':''}" data-day="${x.day}"><div class="d">${esc(x.day)}<small>den</small>${x.weather?`<div class="dwx">${wxIcon(x.icon,48)}${x.tmax!=null?`<span>${esc(x.tmax)}°<i> / ${esc(x.tmin)}°</i></span>`:''}</div>`:''}</div>
   <div>${dayDate(x.day)?`<div class="ddate">${esc(longDate(dayDate(x.day)))}</div>`:''}<h3>${x.off?'Volno – neplánováno':esc(x.title)}</h3>
-  ${(()=>{const de=dayEvents(x.day).filter(e=>!(x.fix||[]).some(f=>f.text===e.title));return de.length?`<div class="devs">${de.map(e=>`<span><b>${EVT[e.type][0]}:</b> ${esc(e.title)}</span>`).join('')}</div>`:''})()}
+  ${(()=>{const de=dayEvents(x.day).filter(e=>!(x.fix||[]).some(f=>f.text===e.title));const hi=de.filter(e=>!['trh','vanoce'].includes(e.type)),mk=de.length-hi.length;return de.length?`<div class="devs">${hi.map(e=>`<span><b>${(EVT[e.type]||EVT.festival)[0]}:</b> ${esc(e.title)}</span>`).join('')}${mk?`<a href="#akce"><b>${mk}× trh</b> v okolí tento den</a>`:''}</div>`:''})()}
   ${x.fix?.length?`<div class="fixd">${x.fix.map(f=>`<span><b>${esc(f.time||'Během dne')}</b> · ${esc(f.text)}${f.place?' – '+esc(f.place):''}</span>`).join('')}</div>`:''}
   ${x.weather&&!x.off?`<span class="wxb ${x.fit}">${FIT[x.fit]} · ${esc(x.weather)} · ${x.src==='loni'?'jako loni':'předpověď'}</span>`:''}
   ${x.off?'':`${x.fit_why?`<p class="small mut" style="margin-bottom:4px">${esc(x.fit_why)}</p>`:''}<p>${esc(x.plan||'')}</p>`}
