@@ -140,7 +140,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .bar select{width:auto;min-height:44px}
 .fchips .chip{font-size:14px;padding:6px 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
-.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .3s,border-color .3s;scroll-margin-top:20px}
+.mich{position:absolute;z-index:2;margin:12px;background:#c8102e;color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .3s,border-color .3s;scroll-margin-top:20px}
 .card.hl{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
 .photo{aspect-ratio:16/9;background:var(--panel) center/cover no-repeat;display:block;transition:background-image .2s}
 .nophoto{display:grid;place-items:end start;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));aspect-ratio:16/7}.nophoto span{color:#fff;font-weight:800;padding:12px 16px;font-size:15px;opacity:.9}
@@ -448,10 +449,10 @@ function card({it,id,n,own:isOwn}){const c=CAT[it.category]||{l:'Tip',c:'#888'};
  const gm=addr&&Number.isFinite(it.lat)?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${it.lat},${it.lng}&travelmode=driving`:`https://www.google.com/maps/search/?api=1&query=${q}`;
  const mz=Number.isFinite(it.lat)?`https://mapy.cz/turisticka?x=${it.lng}&y=${it.lat}&z=15&source=coor&id=${it.lng}%2C${it.lat}`:`https://mapy.cz/turisticka?q=${q}`;
  const h=it.hike;const meta=[];
- if(it.kind&&it.desc)meta.push(['Co to je',it.kind]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
+ if(it.kind&&it.desc)meta.push(['Co to je',it.kind]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.category==='gastro')meta.push(['Michelin',it.michelin?`${'★'.repeat(it.michelin)} ${it.michelin===1?'1 hvězda':it.michelin+' hvězdy'}`:'bez hvězdy (podle dostupných dat)']);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
  if(h){meta.push(['Délka',h.km+' km'],['Výškový rozdíl',h.range!=null?h.range+' m':'neznámý'],['Čas chůze',h.time],['Náročnost',['','lehká','střední','náročná'][h.diff]],['Typ',h.loop?'okruh':'tam a zpět / přejezd'],['Značení',h.mark||'–'])}
  return `<article class="card" data-id="${id}">
-  ${safeUrl(it.img)?`<span class="photo" style="background-image:url('${esc(safeUrl(it.img))}')" role="img" aria-label="Fotografie: ${esc(it.name)}"></span>`:`<span class="photo nophoto" style="--c:${c.c}"><span>${esc(it.kind||c.l)}</span></span>`}
+  ${it.michelin?`<span class="mich">Michelin ${'★'.repeat(it.michelin)}</span>`:''}${safeUrl(it.img)?`<span class="photo" style="background-image:url('${esc(safeUrl(it.img))}')" role="img" aria-label="Fotografie: ${esc(it.name)}"></span>`:`<span class="photo nophoto" style="--c:${c.c}"><span>${esc(it.kind||c.l)}</span></span>`}
   ${(it.gallery||[]).filter(g=>g.src!==it.img).length?`<div class="gal">${(it.gallery||[]).filter(g=>g.src!==it.img).slice(0,3).map(g=>`<button type="button" data-pic="${esc(safeUrl(g.src))}" style="background-image:url('${esc(safeUrl(g.src))}')" aria-label="Zobrazit další fotku"></button>`).join('')}<a class="src" href="${esc(safeUrl((it.gallery||[])[0]?.page))}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a></div>`:''}
   <div class="cb">
   <div class="chead"><span class="num" style="background:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}" aria-label="Uložit do plánu">${starSvg}</button></div>
@@ -490,7 +491,7 @@ function fromTags(el,cat){const t=el.tags||{};const c=center(el);if(!c)return nu
  let score=(t.wikidata?3:0)+(t.wikipedia?2:0)+(t.website||t['contact:website']?1:0)+(t.image||t.wikimedia_commons?1:0)+(t.opening_hours?.5:0)+(t.description?.5:0)+(t.place==='town'?1.5:0)+(t.heritage?1:0)+(t.stars?.5:0)+(t['michelin:stars']||t.michelin?2:0);
  if(cat==='gastro')score+=(t.cuisine?1:0)+(/regional|french|provencal|local|italian|seafood/.test(t.cuisine||'')?.5:0)+(t.outdoor_seating==='yes'?.3:0);
  score-=air/60;
- return{key:el.type+'/'+el.id,osm:el.type+'/'+el.id,name,category:cat,lat:c.lat,lng:c.lng,air,score,kind:kindTxt(t),indoor:INDOOR(t)||cat==='destive',hours:t.opening_hours||'',fee:t.fee==='yes'?'placený':t.fee==='no'?'zdarma':'',web:t.website||t['contact:website']||'',wikidata:t.wikidata||'',wikipedia:t.wikipedia||'',imgTag:commonsUrl(t.wikimedia_commons)||(/^https:\/\//.test(t.image||'')&&!/\.svg$/i.test(t.image)?t.image:commonsUrl(/^File:/i.test(t.image||'')?t.image:'')),cuisine:cuisTxt(t.cuisine),ele:t.ele?Math.round(parseFloat(t.ele)):'',wheel:t.wheelchair==='yes'?'ano':t.wheelchair==='limited'?'částečně':'',place:t['addr:city']||t['is_in:city']||'',desc:t['description:cs']||'',visit:VISIT[cat]||120}}
+ return{key:el.type+'/'+el.id,osm:el.type+'/'+el.id,name,category:cat,lat:c.lat,lng:c.lng,air,score,kind:kindTxt(t),indoor:INDOOR(t)||cat==='destive',hours:t.opening_hours||'',fee:t.fee==='yes'?'placený':t.fee==='no'?'zdarma':'',web:t.website||t['contact:website']||'',wikidata:t.wikidata||'',wikipedia:t.wikipedia||'',imgTag:commonsUrl(t.wikimedia_commons)||(/^https:\/\//.test(t.image||'')&&!/\.svg$/i.test(t.image)?t.image:commonsUrl(/^File:/i.test(t.image||'')?t.image:'')),cuisine:cuisTxt(t.cuisine),michelin:+(t['michelin:stars']||t['stars:michelin']||0)||0,ele:t.ele?Math.round(parseFloat(t.ele)):'',wheel:t.wheelchair==='yes'?'ano':t.wheelchair==='limited'?'částečně':'',place:t['addr:city']||t['is_in:city']||'',desc:t['description:cs']||'',visit:VISIT[cat]||120}}
 // Wikidata: významná místa s fotkou a „slavností“ (počet článků na Wikipedii)
 const WDC={hrady:['Q23413','Q751876','Q16560','Q1785071','Q17715832'],priroda:['Q179049','Q46169','Q34038','Q35509','Q150784','Q8502','Q473972','Q124714','Q1006733'],
  vyhlidky:['Q6017969','Q8502'],mesta:['Q484170','Q532','Q3957','Q5153359','Q747074','Q262166','Q2074737','Q15127012'],kultura:['Q33506','Q207694','Q839954','Q44613','Q2977','Q474','Q4989906','Q1081138','Q160742'],
@@ -510,6 +511,16 @@ async function wdq(cat,rad){const cls=WDC[cat];if(!cls?.length)return[];
   const lat=+m[2],lng=+m[1],links=+b.links.value,air=+b.dist.value;if(cat==='mesta'&&air<2)return null;
   const img=b.img?.value?b.img.value.replace(/^http:/,'https:')+'?width=800':'';
   return{key:'wd/'+id,wikidata:id,name,category:cat,lat,lng,air,score:Math.log2(links+1)*1.6+(img?1:0)-air/50,links,kind:b.itemDescription?.value||'',img,indoor:!!INDOOR_CAT[cat]||/museum|muzeum|palác|palace/i.test(b.itemDescription?.value||''),visit:VISIT[cat]||120,place:''}}).filter(Boolean)}
+async function michelinWD(rad){const q=`SELECT ?item ?itemLabel ?itemDescription (SAMPLE(?im) AS ?img) (SAMPLE(?lc) AS ?loc) (MAX(?st) AS ?stars) (MIN(?d) AS ?dist) WHERE {
+ SERVICE wikibase:around { ?item wdt:P625 ?lc . bd:serviceParam wikibase:center "Point(${addr.lng} ${addr.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${rad}" . bd:serviceParam wikibase:distance ?d . }
+ ?item p:P166 ?s . ?s ps:P166 wd:Q20824563 . OPTIONAL { ?s pq:P1114 ?st } FILTER NOT EXISTS { ?s pq:P582 ?end }
+ OPTIONAL { ?item wdt:P18 ?im }
+ SERVICE wikibase:label { bd:serviceParam wikibase:language "cs,en,fr,de,it,es" . ?item rdfs:label ?itemLabel . ?item schema:description ?itemDescription . }
+} GROUP BY ?item ?itemLabel ?itemDescription LIMIT 60`;
+ const j=await getJSON(`${API.wdqs}?format=json&query=${encodeURIComponent(q)}`,{headers:{Accept:'application/sparql-results+json'}},30000);
+ return (j.results?.bindings||[]).map(b=>{const m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.loc?.value||'');if(!m)return null;const id=b.item.value.split('/').pop();const name=b.itemLabel?.value;if(!name||/^Q\d+$/.test(name))return null;
+  const stars=Math.max(1,Math.min(3,Math.round(+b.stars?.value||1)));const air=+b.dist.value;
+  return{key:'wd/'+id,wikidata:id,name,category:'gastro',lat:+m[2],lng:+m[1],air,michelin:stars,score:12+stars*2-air/40,kind:b.itemDescription?.value||'restaurace s michelinskou hvězdou',img:b.img?.value?b.img.value.replace(/^http:/,'https:')+'?width=800':'',indoor:true,visit:105,place:''}}).filter(Boolean)}
 const OSMCATS=['gastro','vino','vyhlidky','adrenalin','deti','voda'];
 function interleave(list,cats){const per={};const seen=new Set();for(const it of list){const ks=[it.key,it.name.toLowerCase(),it.wikidata&&'wd/'+it.wikidata].filter(Boolean);if(ks.some(x=>seen.has(x)))continue;ks.forEach(x=>seen.add(x));(per[it.category]=per[it.category]||[]).push(it)}
  for(const c in per)per[c].sort((a,b)=>b.score-a.score);const order=cats.concat(Object.keys(per).filter(c=>!cats.includes(c)));const out=[];for(let k=0;k<200;k++){let any=false;for(const c of order){const it=per[c]?.[k];if(it){out.push(it);any=true}}if(!any)break}return out}
@@ -521,7 +532,8 @@ async function searchTrips(){const cats=vals('cat');if(!cats.length){setStatus('
   const j=await overpass(q);const res=[];let cur=null;for(const el of j.elements||[]){if(el.type==='cat'){cur=el.tags.name;continue}if(!cur||!el.tags?.name)continue;const it=fromTags(el,cur);if(it&&it.name)res.push(it)}return res})():null;
  osm?.catch(()=>{});
  setStatus('Hledáme to nejlepší z okolí…',false,.15);
- await pool(cats.filter(c=>WDC[c]?.length),3,async c=>{try{all.push(...await wdq(c,rad));wdOk++}catch(e){}});
+ const jobs=cats.filter(c=>WDC[c]?.length).map(c=>()=>wdq(c,rad));if(cats.includes('gastro'))jobs.push(()=>michelinWD(rad));
+ await pool(jobs,3,async f=>{try{all.push(...await f());wdOk++}catch(e){}});
  if(!wdOk&&osm){setStatus('Hledáme další místa…',false,.4);try{all.push(...await osm)}catch(e){throw new Error('all down')}return{items:interleave(all,cats),osm:null,osmC,cats}}
  return{items:interleave(all,cats),osm,osmC,cats}}
 
@@ -778,8 +790,8 @@ function planIcs(){const E=[];const stamp=new Date().toISOString().replace(/[-:]
 function tipsCsv(){const all=[],seen=new Set();const add=(it,src)=>{if(!it||seen.has(it.key))return;seen.add(it.key);all.push([it,src])};
  favs.forEach(f=>add(f,'Uloženo'));own.forEach(o=>add(o,'Vlastní tip'));RES.trips.items.slice(0,RES.trips.shown).forEach(i=>add(i,'Výsledek'));RES.hike.items.slice(0,RES.hike.shown).forEach(i=>add(i,'Turistická trasa'));
  const q=v=>{v=v==null?'':String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
- const H=['Zdroj','Název','Kategorie','Co to je','Místo','Autem km','Autem min','Popis','Otevřeno','Kuchyně','Za deště','Túra km','Výškový rozdíl m','Čas chůze','Web','Wikipedie','Šířka','Délka','Mapa'];
- return '﻿'+[H.join(';'),...all.map(([it,src])=>{const c=carOf(it);const h=it.hike||{};return[src,it.name,CATL(it.category),it.kind,it.place,c?.km,c?.min,it.desc||it.note,it.hours,it.cuisine,it.indoor?'ano':'ne',h.km,h.range,h.time,it.web,it.wiki,it.lat,it.lng,Number.isFinite(it.lat)?`https://www.openstreetmap.org/?mlat=${it.lat}&mlon=${it.lng}#map=16/${it.lat}/${it.lng}`:''].map(q).join(';')})].join('\r\n')}
+ const H=['Zdroj','Název','Kategorie','Michelin','Co to je','Místo','Autem km','Autem min','Popis','Otevřeno','Kuchyně','Za deště','Túra km','Výškový rozdíl m','Čas chůze','Web','Wikipedie','Šířka','Délka','Mapa'];
+ return '﻿'+[H.join(';'),...all.map(([it,src])=>{const c=carOf(it);const h=it.hike||{};return[src,it.name,CATL(it.category),it.michelin?'★'.repeat(it.michelin):'',it.kind,it.place,c?.km,c?.min,it.desc||it.note,it.hours,it.cuisine,it.indoor?'ano':'ne',h.km,h.range,h.time,it.web,it.wiki,it.lat,it.lng,Number.isFinite(it.lat)?`https://www.openstreetmap.org/?mlat=${it.lat}&mlon=${it.lng}#map=16/${it.lat}/${it.lng}`:''].map(q).join(';')})].join('\r\n')}
 function backup(){return JSON.stringify({app:'vyhledavac-vyletu-open',version:1,exported:new Date().toISOString(),form:Object.fromEntries(['days','arrive','radius','who','count'].map(k=>[k,$(k).value])),address:addr,favourites:favs,ownTips:own,blockedDays:[...blocked],ownProgram:fixed,results:{trips:{...RES.trips,items:RES.trips.items.map(slim)},hike:{...RES.hike,items:RES.hike.items.map(slim)}},plan:planDays.map(({geom,...r})=>r),climate:planClimate},null,1)}
 const slug=()=>(addr?.short||'pobyt').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pobyt';
 function saveFile(name,data,type){const st=$('expStatus');try{const b=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);st.textContent='Staženo: '+name;st.classList.remove('err')}catch(e){st.textContent='Soubor se nepodařilo uložit.';st.classList.add('err')}}
