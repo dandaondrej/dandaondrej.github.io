@@ -84,6 +84,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .cdlg{border:0;border-radius:16px;padding:24px;max-width:440px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}.cdlg::backdrop{background:rgba(14,22,38,.55)}.cdlg h3{margin:0 0 8px;font-size:20px}.cdlg p{margin:0 0 18px}.cdbtn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cdbtn .go{font-size:16px;min-height:46px}
 .sitefoot{background:var(--deep);color:#C9CFDA;margin-top:32px}.sitefoot .wrap{display:grid;gap:8px}.fbrand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fbrand svg{width:34px;height:auto}.fbrand b{font-family:"Playfair Display",Georgia,serif;font-size:22px;color:#fff;font-weight:600}.fbrand span{font-size:14px}.fcopy{margin:6px 0 0;color:#fff;font-weight:600}.fsmall{margin:0;font-size:13px;max-width:70ch;color:#A9B1C0}
 .why{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 22%,var(--card));font-size:15px;line-height:1.45}.why b{color:var(--ink)}
+.evsec{margin-top:6px}.evsec h3.evh{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 10px;font-family:Inter,system-ui,sans-serif;font-weight:800}
+.evmore{margin-top:18px;background:var(--panel);border-radius:16px;padding:6px 16px}.evmore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.evmore .evgrid{margin:6px 0 14px}
+.evfar{font-size:13px;color:var(--terra,#B45A3C);font-weight:600}.evsearch{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.evsearch a{font-weight:600}
 .akce{background:var(--bg)}.akhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.akhead p{margin:6px 0 0;max-width:70ch}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.ev h3{font-size:18px;margin:4px 0 0}.ev p{margin:0}
 .evtag{align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}.evdates{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
@@ -117,8 +120,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 <nav class="flow" aria-label="Postup">
  <div class="wrap flowin">
   <a href="#hledat" class="fs" data-step="1"><i>1</i><span>Kde a co hledáte</span></a>
-  <a href="#results" class="fs" data-step="2"><i>2</i><span>Vyberte výlety<small id="navFav"></small></span></a>
-  <a href="#akce" class="fs" data-step="3"><i>3</i><span>Co se děje</span></a>
+  <a href="#akce" class="fs" data-step="2"><i>2</i><span>Co se děje</span></a>
+  <a href="#results" class="fs" data-step="3"><i>3</i><span>Vyberte výlety<small id="navFav"></small></span></a>
   <a href="#plan" class="fs" data-step="4"><i>4</i><span>Plán pobytu</span></a>
  </div>
 </nav>
@@ -231,6 +234,14 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .own .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}.own div{flex:1}.own b{display:block;font-size:15px}
 .own button{flex:none;border:0;background:transparent;cursor:pointer;width:36px;height:36px;border-radius:50%;color:var(--mut);font-size:20px}
 </style>
+<section class="band akce" id="akce">
+ <div class="wrap">
+  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Než si vyberete výlety: ohňostroje, průvody, slavnosti, svátky a trhy v okolí přesně ve vašem termínu. Klepnutím na datum akci vložíte do svého programu a plán pobytu s ní počítá.</p></div><button type="button" class="ghost" id="evReload">Načíst znovu</button></div>
+  <div id="evList"></div>
+  <p class="evsearch small" id="evSearch" hidden></p>
+ </div>
+</section>
+
 <section class="band res" id="results" style="padding-top:8px">
  <div class="wrap">
   <h2 id="resTitle">Tipy na výlety</h2>
@@ -323,12 +334,6 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .expb{display:flex;flex-wrap:wrap;gap:10px}
 .imp{display:inline-flex;align-items:center;position:relative;overflow:hidden}.imp input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
-<section class="band akce" id="akce">
- <div class="wrap">
-  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Svátky, trhy, festivaly a sezónní akce v okolí přesně ve vašem termínu. Klepnutím na datum akci přidáte do svého programu a plán s ní počítá.</p></div><button type="button" class="ghost" id="evReload">Načíst znovu</button></div>
-  <div class="evgrid" id="evList"></div>
- </div>
-</section>
 
 <section class="band plan" id="plan">
  <div class="wrap">
@@ -595,7 +600,7 @@ function render(){const v=visible(),S=R();
  $('grid').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const ph=b.closest('.card').querySelector('.photo');const cur=ph.style.backgroundImage;ph.style.backgroundImage=b.style.backgroundImage;b.style.backgroundImage=cur});
  $('moreBtn').hidden=!(S.shown<S.items.length);$('moreBtn').textContent=`Ukázat další (${S.items.length-S.shown})`;
  drawMarkers();renderFavs();renderOwn();$('hint').hidden=!v.length;$('favCount').textContent=favs.length;flowState()}
-function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="3"]').classList.toggle('done',!!EV?.items?.length);document.querySelector('.fs[data-step="4"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
+function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',!!EV?.items?.length);document.querySelector('.fs[data-step="3"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="4"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
 $('sort').onchange=render;
 $('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));render();await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render()};
 
@@ -804,14 +809,13 @@ try{$('fyear').textContent=Math.max(2026,new Date().getFullYear())}catch(e){}
 
 // ---------- co se děje během pobytu ----------
 const HOLI={"New Year's Day":'Nový rok',"Good Friday":'Velký pátek',"Easter Sunday":'Velikonoční neděle',"Easter Monday":'Velikonoční pondělí',"Labour Day":'Svátek práce',"Victory in Europe Day":'Den vítězství',"Ascension Day":'Nanebevstoupení Páně',"Whit Monday":'Svatodušní pondělí',"Pentecost":'Letnice',"Whit Sunday":'Letnice',"Bastille Day":'Státní svátek (Den dobytí Bastily)',"National Day":'Státní svátek',"Assumption Day":'Nanebevzetí Panny Marie',"All Saints' Day":'Všech svatých',"Armistice Day":'Den příměří',"Christmas Day":'1. svátek vánoční',"St. Stephen's Day":'2. svátek vánoční (sv. Štěpán)',"Boxing Day":'2. svátek vánoční',"Epiphany":'Tři králové',"Corpus Christi":'Boží tělo',"Immaculate Conception":'Neposkvrněné početí Panny Marie',"Republic Day":'Den republiky',"Liberation Day":'Den osvobození',"Constitution Day":'Den ústavy',"Independence Day":'Den nezávislosti',"Christmas Eve":'Štědrý den',"New Year's Eve":'Silvestr'};
-const HOLITIP={'Bastille Day':'Večer bývají ohňostroje téměř v každém městě, přes den slavnosti a průvody.','National Day':'Často slavnosti, průvody a večerní ohňostroje.','Christmas Day':'Většina obchodů, restaurací i některá muzea mají zavřeno.','New Year\'s Day':'Obchody a mnoho atrakcí má zavřeno, počítejte s klidným dnem.'};
+const HOLITIP={'Bastille Day':'Státní svátek: obchody a úřady mají zavřeno, muzea a památky bývají otevřené a plné.','National Day':'Státní svátek: obchody a úřady mohou mít zavřeno.','Christmas Day':'Většina obchodů, restaurací i některá muzea mají zavřeno.','New Year\'s Day':'Obchody a mnoho atrakcí má zavřeno, počítejte s klidným dnem.'};
 let EV=store.get('events',null),evBusy=false;
-const evKey=()=>addr?`${addr.lat.toFixed(3)},${addr.lng.toFixed(3)}|${$('arrive').value}|${$('days').value}|${$('radius').value}`:'';
+const evKey=()=>addr?`v2|${addr.lat.toFixed(3)},${addr.lng.toFixed(3)}|${$('arrive').value}|${$('days').value}|${$('radius').value}`:'';
 async function countryCode(){if(addr?.cc)return addr.cc;try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&lat=${addr.lat}&lon=${addr.lng}&accept-language=cs`,{},8000);const cc=(r.address?.country_code||'').toUpperCase();if(cc){addr.cc=cc;store.set('addr',addr)}return cc}catch(e){return''}}
 const dayOf=iso=>stayDates().indexOf(iso)+1;
 async function evHolidays(dates){const cc=await countryCode();const out=[];if(cc){const yrs=[...new Set(dates.map(d=>d.slice(0,4)))];
  for(const y of yrs){try{const r=await getJSON(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`,{},8000);for(const x of r||[])if(dates.includes(x.date)&&(x.global!==false||!x.counties))out.push({type:'svatek',title:HOLI[x.name]||x.localName||x.name,sub:x.localName&&x.localName!==(HOLI[x.name]||'')?x.localName:'',note:HOLITIP[x.name]||'Státní svátek: obchody a úřady mohou mít zavřeno, památky bývají plné.',dates:[x.date]})}catch(e){}}}
- const nye=dates.find(d=>d.endsWith('-12-31'));if(nye)out.push({type:'svatek',title:'Silvestr',note:'O půlnoci ohňostroje ve městech, restaurace je dobré rezervovat předem.',dates:[nye],time:'23:30'});
  return out}
 async function gEvSearch(q,rad){const r=Math.min(rad,35);const dLat=r/111,dLng=r/(111*Math.cos(addr.lat*Math.PI/180));
  const res=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.id,places.displayName,places.location,places.regularOpeningHours,places.googleMapsUri,places.primaryType,places.formattedAddress'},body:JSON.stringify({textQuery:q,languageCode:'cs',maxResultCount:20,locationRestriction:{rectangle:{low:{latitude:addr.lat-dLat,longitude:addr.lng-dLng},high:{latitude:addr.lat+dLat,longitude:addr.lng+dLng}}}})});
@@ -845,20 +849,108 @@ async function evFestivals(dates,rad){const a=dates[0],b=dates[dates.length-1];c
   if(st&&st<=b&&en>=a){const ds=dates.filter(d=>d>=st&&d<=en);out.push({type:'festival',title:name,note:`${desc[0].toUpperCase()+desc.slice(1)} v termínu vašeho pobytu.`,dates:ds.length?ds:[a],link:x.url?.value||''})}
   else if(!st&&moN&&months.includes(moN))out.push({type:'festival',title:name,note:`${desc[0].toUpperCase()+desc.slice(1)}, obvykle se koná v měsíci ${MON[moN]}. Přesný termín si ověřte.`,dates:dates.filter(d=>+d.slice(5,7)===moN).slice(0,1),fuzzy:true,link:x.url?.value||''})}
  return out.slice(0,12)}
+// ---------- tradiční akce: ohňostroje, průvody, slavnosti ----------
+function easterW(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)}
+function easterO(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,mo=Math.floor((d+e+114)/31),da=((d+e+114)%31)+1;return Date.UTC(y,mo-1,da)+13*864e5}
+const isoU=t=>new Date(t).toISOString().slice(0,10);
+function nthWd(y,m,wd,n){if(n>0){const f=new Date(Date.UTC(y,m-1,1)).getUTCDay();return Date.UTC(y,m-1,1+((wd-f+7)%7)+7*(n-1))}const last=new Date(Date.UTC(y,m,0));const ld=last.getUTCDay();return Date.UTC(y,m-1,last.getUTCDate()-((ld-wd+7)%7))}
+// d: 'MM-DD' nebo 'MM-DD..MM-DD' (může přes Nový rok) · e/oe: posun od Velikonoc (číslo nebo [od,do]) · nw:[měsíc,den v týdnu 0=ne,n-tý (-1 = poslední)]
+const TRAD=[
+ {cc:'*',d:'12-31',t:'ohnostroj',n:'Silvestrovské ohňostroje',note:'O půlnoci ohňostroje ve městech a na nábřežích. Restaurace na Silvestra rezervujte předem.',time:'23:30'},
+ {cc:'FR',d:'07-14',t:'ohnostroj',n:'Den Bastily – ohňostroje a slavnosti',note:'Večer ohňostroje skoro v každém městě, přes den průvody a vojenské přehlídky, 13. a 14. 7. hasičské bály.',time:'22:30'},
+ {cc:'FR',d:'07-13',t:'slavnost',n:'Hasičské bály (bals des pompiers)',note:'Předvečer Dne Bastily: tančí se v hasičských zbrojnicích a na náměstích, často i menší ohňostroje.',time:'21:00'},
+ {cc:['FR','BE','CH','IT','DE','ES','PT','CZ'],d:'06-21',t:'slavnost',n:'Svátek hudby (Fête de la Musique)',note:'Koncerty zdarma v ulicích a na náměstích od odpoledne do noci.',time:'18:00'},
+ {cc:'FR',d:'06-23..06-24',t:'ohnostroj',n:'Svatojánské ohně (feux de la Saint-Jean)',note:'Hlavně na jihu Francie se zapalují velké ohně, bývá hudba a tanec, místy ohňostroj.',time:'21:30'},
+ {city:'Lyon',lat:45.764,lng:4.836,reach:240,d:'12-05..12-08',approx:1,t:'slavnost',n:'Fête des Lumières v Lyonu',note:'Celé město se rozzáří světelnými instalacemi a projekcemi na budovách, jedna z největších světelných slavností v Evropě.',time:'18:00'},
+ {city:'Les Baux-de-Provence',lat:43.744,lng:4.795,reach:120,d:'12-24',t:'pruvod',n:'Půlnoční mše s průvodem pastýřů (Les Baux)',note:'Provensálská tradice „pastrage“: pastýři v krojích přivádějí do kostela beránka. Přijďte s velkým předstihem.',time:'23:00'},
+ {city:'Marseille',lat:43.296,lng:5.38,reach:150,d:'11-15..12-31',approx:1,t:'slavnost',n:'Foire aux santons v Marseille',note:'Tradiční trh provensálských betlémových figurek „santons“ na Canebière.'},
+ {city:'Arles',lat:43.677,lng:4.63,reach:120,d:'11-20..01-15',approx:1,t:'slavnost',n:'Mezinárodní salon santonů v Arles',note:'Výstava stovek ručně malovaných provensálských betlémových figurek.'},
+ {city:'Nice',lat:43.71,lng:7.262,reach:150,e:[-60,-46],approx:1,t:'pruvod',n:'Karneval v Nice',note:'Alegorické vozy a „bitvy květin“ na Promenade des Anglais, večer světelné průvody.'},
+ {city:'Menton',lat:43.775,lng:7.497,reach:150,e:[-60,-46],approx:1,t:'slavnost',n:'Fête du Citron v Mentonu',note:'Obří sochy a vozy z citronů a pomerančů, průvody vozů.'},
+ {city:'Arles',lat:43.677,lng:4.63,reach:120,e:[-2,1],t:'slavnost',n:'Velikonoční feria v Arles',note:'Slavnost s koňmi, hudbou bandas a býčími hrami (pozor, i býčí zápasy).'},
+ {city:'Saintes-Maries-de-la-Mer',lat:43.452,lng:4.429,reach:120,d:'05-24..05-25',t:'pruvod',n:'Pouť Romů v Saintes-Maries-de-la-Mer',note:'Průvod se sochou sv. Sáry až do moře, doprovázený jezdci z Camargue.',time:'15:00'},
+ {city:'Avignon',lat:43.949,lng:4.806,reach:120,d:'07-04..07-25',approx:1,t:'slavnost',n:'Festival d’Avignon',note:'Největší divadelní festival světa: stovky představení, pouliční divadlo po celém městě.'},
+ {cc:['IT'],d:'08-15',t:'ohnostroj',n:'Ferragosto – ohňostroje',note:'Vrchol léta: večer ohňostroje na pobřeží a v obcích, mnoho podniků ve městech zavřeno.',time:'22:00'},
+ {cc:'IT',d:'06-02',t:'pruvod',n:'Den republiky – přehlídka',note:'V Římě vojenská přehlídka na Via dei Fori Imperiali, přelet letecké akrobatické skupiny.',time:'10:00'},
+ {cc:'IT',d:'12-08',t:'slavnost',n:'Neposkvrněné početí – začátek Vánoc',note:'Tradičně se rozsvěcují vánoční stromy a otevírají trhy, v Římě papež u Španělských schodů.'},
+ {cc:'IT',d:'01-06',t:'slavnost',n:'Befana',note:'Svátek Tří králů s průvody a trhy, děti dostávají sladkosti od čarodějnice Befany.'},
+ {cc:['IT','FR','ES','DE','AT','BE','HR','PT','CH','SI'],e:[-52,-47],approx:1,t:'pruvod',n:'Masopust / karneval',note:'Masopustní průvody masek a alegorických vozů, vrchol bývá v neděli až úterý před Popeleční středou.'},
+ {city:'Benátky',lat:45.438,lng:12.335,reach:200,e:[-58,-47],t:'slavnost',n:'Benátský karneval',note:'Masky, kostýmy a průvody na náměstí sv. Marka, slavnostní zahájení na vodě.'},
+ {city:'Viareggio',lat:43.874,lng:10.25,reach:180,e:[-58,-47],approx:1,t:'pruvod',n:'Karneval ve Viareggiu',note:'Obří satirické vozy na nábřeží, jeden z nejslavnějších karnevalů Itálie.'},
+ {city:'Siena',lat:43.318,lng:11.331,reach:180,d:'07-02',t:'slavnost',n:'Palio di Siena',note:'Legendární koňský dostih na náměstí Piazza del Campo, předchází mu historický průvod.',time:'17:00'},
+ {city:'Siena',lat:43.318,lng:11.331,reach:180,d:'08-16',t:'slavnost',n:'Palio di Siena',note:'Legendární koňský dostih na náměstí Piazza del Campo, předchází mu historický průvod.',time:'17:00'},
+ {city:'Benátky',lat:45.438,lng:12.335,reach:200,nw:[7,6,3],t:'ohnostroj',n:'Festa del Redentore',note:'Noc ohňostrojů nad lagunou, lidé je sledují z lodí a nábřeží.',time:'23:30'},
+ {city:'Florencie',lat:43.769,lng:11.256,reach:180,d:'06-24',t:'ohnostroj',n:'Svátek sv. Jana ve Florencii',note:'Patron města: historický fotbal (calcio storico) a večer ohňostroj „fochi“ nad Arnem.',time:'22:00'},
+ {city:'Florencie',lat:43.769,lng:11.256,reach:180,e:0,t:'pruvod',n:'Scoppio del Carro ve Florencii',note:'Na Boží hod velikonoční průvod s vozem a „výbuch“ ohňostroje před katedrálou.',time:'11:00'},
+ {cc:'ES',d:'01-05',t:'pruvod',n:'Průvod Tří králů (Cabalgata de Reyes)',note:'Večer projíždějí městy alegorické vozy a králové házejí dětem bonbony.',time:'18:00'},
+ {cc:'ES',d:'06-23',t:'ohnostroj',n:'Svatojánská noc (Noche de San Juan)',note:'Ohně na plážích, ohňostroje a oslavy do rána.',time:'22:00'},
+ {cc:'ES',e:[-7,-1],t:'pruvod',n:'Svatý týden (Semana Santa)',note:'Slavnostní procesí bratrstev se sochami, hlavně v Andalusii; v centrech uzavírky a plno lidí.',time:'19:00'},
+ {city:'Valencie',lat:39.47,lng:-0.376,reach:200,d:'03-15..03-19',t:'ohnostroj',n:'Las Fallas ve Valencii',note:'Obří sochy na ulicích, denně ve 14:00 hromová „mascletà“, v noci ohňostroje, 19. 3. sochy shoří.',time:'14:00'},
+ {city:'Pamplona',lat:42.812,lng:-1.646,reach:180,d:'07-06..07-14',t:'slavnost',n:'San Fermín v Pamploně',note:'Slavnost s ranními běhy s býky, průvody obrů a nočními ohňostroji.'},
+ {city:'Barcelona',lat:41.387,lng:2.17,reach:180,d:'09-22..09-25',approx:1,t:'ohnostroj',n:'La Mercè v Barceloně',note:'Hlavní městská slavnost: lidské věže, ohňové běhy correfoc a závěrečný ohňostroj.'},
+ {cc:['DE','AT','CH'],d:'11-11',t:'pruvod',n:'Svatomartinské lampionové průvody',note:'Podvečer chodí děti s lampiony, často s jezdcem na koni a ohněm.',time:'17:00'},
+ {cc:['AT','DE'],d:'11-28..12-08',approx:1,t:'pruvod',n:'Krampuslauf – průvody čertů',note:'V Alpách a Bavorsku procházejí městy chlupatí krampusové se zvonci; hlavní termín 5. 12.',time:'18:00'},
+ {cc:['CZ','SK'],d:'12-05',t:'pruvod',n:'Mikulášská nadílka',note:'Večer chodí po městech Mikuláš, čerti a andělé, na náměstích bývají programy pro děti.',time:'17:00'},
+ {cc:['CZ','SK'],d:'04-30',t:'ohnostroj',n:'Pálení čarodějnic',note:'Večer se pálí ohně a figuríny čarodějnic, často s hudbou a občerstvením.',time:'19:00'},
+ {cc:['CZ'],e:[-50,-47],approx:1,t:'pruvod',n:'Masopust',note:'Masopustní průvody masek s muzikou, zabijačkové hody.'},
+ {cc:['DE'],e:-48,t:'pruvod',n:'Růžové pondělí (Rosenmontag)',note:'Vrchol karnevalu v Porýní: obří průvody v Kolíně, Mohuči a Düsseldorfu.',time:'11:00'},
+ {city:'Mnichov',lat:48.137,lng:11.575,reach:200,d:'09-19..10-04',approx:1,t:'slavnost',n:'Oktoberfest v Mnichově',note:'Pivní slavnost s průvodem krojovaných skupin a pivovarských povozů v první neděli.'},
+ {cc:'CH',d:'08-01',t:'ohnostroj',n:'Švýcarský národní den',note:'Večer ohně na kopcích, lampionové průvody a ohňostroje nad jezery.',time:'21:30'},
+ {city:'Ženeva',lat:46.204,lng:6.143,reach:180,d:'12-11..12-13',approx:1,t:'pruvod',n:'Fête de l’Escalade v Ženevě',note:'Historický průvod v kostýmech s pochodněmi starým městem a čokoládové kotlíky.',time:'19:00'},
+ {city:'Basilej',lat:47.559,lng:7.588,reach:180,e:[-41,-39],t:'pruvod',n:'Basler Fasnacht',note:'Ve 4:00 ráno zhasne město a začíná průvod lampionů s pikoly a bubny „Morgestraich“.',time:'04:00'},
+ {cc:'NL',d:'04-27',t:'slavnost',n:'Královský den (Koningsdag)',note:'Celá země v oranžovém: bleší trhy v ulicích, koncerty a lodě na kanálech.'},
+ {cc:['NL','BE'],nw:[11,6,3],approx:1,t:'pruvod',n:'Příjezd Sinterklaase',note:'Svatý Mikuláš připlouvá lodí a projíždí městem na bílém koni.',time:'12:00'},
+ {cc:'GB',d:'11-05',t:'ohnostroj',n:'Noc ohňů (Bonfire Night)',note:'Velké ohně a ohňostroje po celé Británii, bývají i o víkendu kolem 5. 11.',time:'19:00'},
+ {cc:'GB',nw:[6,6,2],approx:1,t:'pruvod',n:'Trooping the Colour v Londýně',note:'Královská vojenská přehlídka z Buckinghamského paláce, přelet letadel.',time:'10:00'},
+ {city:'Londýn',lat:51.507,lng:-0.128,reach:150,nw:[8,0,-1],t:'pruvod',n:'Notting Hill Carnival',note:'Největší pouliční karneval v Evropě, neděle a pondělí, průvody s karibskou hudbou.'},
+ {city:'Edinburgh',lat:55.953,lng:-3.189,reach:150,d:'12-29..01-01',t:'ohnostroj',n:'Hogmanay v Edinburghu',note:'Pochodňový průvod, koncert pod hradem a půlnoční ohňostroj.'},
+ {cc:'PT',d:'06-12..06-13',t:'pruvod',n:'Svátek sv. Antonína (Santos Populares)',note:'V Lisabonu průvody „marchas populares“ po Avenida da Liberdade a grilované sardinky v ulicích.',time:'21:00'},
+ {city:'Porto',lat:41.158,lng:-8.629,reach:180,d:'06-23..06-24',t:'ohnostroj',n:'Svatojánská noc (São João) v Portu',note:'Celonoční slavnost s ohňostrojem nad řekou Douro a plastovými kladívky.',time:'23:30'},
+ {cc:'HU',d:'08-20',t:'ohnostroj',n:'Den sv. Štěpána',note:'Státní svátek, večer velký ohňostroj nad Dunajem v Budapešti.',time:'21:00'},
+ {cc:'GR',oe:[-2,0],t:'pruvod',n:'Pravoslavné Velikonoce',note:'Na Velký pátek procesí Epitafios, o půlnoci na Bílou sobotu zvony, svíčky a ohňostroje.',time:'21:00'},
+ {cc:['HR'],d:'02-03',t:'pruvod',n:'Svátek sv. Blažeje',note:'V Dubrovníku slavnostní průvod a mše na počest patrona města.'},
+ {cc:'US',d:'07-04',t:'ohnostroj',n:'Den nezávislosti',note:'Přehlídky přes den, večer velké ohňostroje.',time:'21:00'},
+ {cc:'US',nw:[11,4,4],t:'pruvod',n:'Díkůvzdání – Macy’s parade',note:'V New Yorku slavný průvod obřích balónů, většina obchodů a služeb má volno.',time:'09:00'},
+];
+function tradDates(r,dates){const yrs=[...new Set(dates.map(d=>+d.slice(0,4)))];const hit=new Set();
+ if(r.d){const [a,b]=r.d.split('..');const bb=b||a;for(const d of dates){const md=d.slice(5);if(a<=bb?(md>=a&&md<=bb):(md>=a||md<=bb))hit.add(d)}}
+ for(const y of yrs){const set=t=>{const s=isoU(t);if(dates.includes(s))hit.add(s)};
+  if(r.e!=null||r.oe!=null){const base=r.oe!=null?easterO(y):easterW(y);const v=r.oe!=null?r.oe:r.e;const [a,b]=Array.isArray(v)?v:[v,v];for(let k=a;k<=b;k++)set(base+k*864e5)}
+  if(r.nw)set(nthWd(y,r.nw[0],r.nw[1],r.nw[2]))}
+ return [...hit].sort()}
+async function evTrad(dates,rad){const cc=await countryCode();const out=[];
+ for(const r of TRAD){let air=0;
+  if(r.city){air=hav(addr,{lat:r.lat,lng:r.lng});if(air>Math.max(rad,r.reach||150))continue}
+  else{const l=[].concat(r.cc);if(!(l.includes('*')||(cc&&l.includes(cc))))continue}
+  const ds=tradDates(r,dates);if(!ds.length)continue;
+  out.push({type:r.t,title:r.n,note:r.note+(r.approx?' Přesný termín se rok od roku liší, ověřte si ho.':''),dates:ds,time:r.time||'',place:r.city||'',air:r.city?air:0,far:r.city&&air>rad,
+   link:`https://www.google.com/search?q=${encodeURIComponent(r.n+' '+ds[0].slice(0,4))}`})}
+ return out}
+const EVQ={FR:['agenda','feu d\'artifice','défilé'],IT:['eventi','fuochi d\'artificio','sfilata'],ES:['agenda','fuegos artificiales','desfile'],DE:['Veranstaltungen','Feuerwerk','Umzug'],AT:['Veranstaltungen','Feuerwerk','Umzug'],CH:['Veranstaltungen','Feuerwerk','Umzug'],CZ:['akce','ohňostroj','průvod'],SK:['podujatia','ohňostroj','sprievod'],PT:['agenda','fogo de artifício','desfile'],NL:['evenementen','vuurwerk','optocht'],PL:['wydarzenia','pokaz fajerwerków','parada'],HR:['događanja','vatromet','povorka'],HU:['programok','tűzijáték','felvonulás'],GR:['εκδηλώσεις','πυροτεχνήματα','παρέλαση']};
+function renderEvSearch(){const el=$('evSearch');if(!el)return;const dates=stayDates();if(!addr||!dates.length){el.hidden=true;return}
+ const city=(addr.label||'').split(',')[0].trim();const q=EVQ[addr.cc]||['events','fireworks','parade'];
+ const mon=new Date(dates[0]+'T12:00');const loc=({FR:'fr-FR',IT:'it-IT',ES:'es-ES',DE:'de-DE',AT:'de-AT',CH:'de-CH',CZ:'cs-CZ',SK:'sk-SK',PT:'pt-PT',NL:'nl-NL',PL:'pl-PL',HR:'hr-HR',HU:'hu-HU',GR:'el-GR'})[addr.cc]||'en-GB';
+ let ml='';try{ml=mon.toLocaleDateString(loc,{month:'long',year:'numeric'})}catch(e){}
+ const g=s=>`https://www.google.com/search?q=${encodeURIComponent(s)}`;
+ el.innerHTML=`<span class="mut">Hledat další akce v místních zdrojích:</span><a href="${g(`${q[0]} ${city} ${ml}`)}" target="_blank" rel="noopener">Program akcí</a><a href="${g(`${q[1]} ${city} ${ml}`)}" target="_blank" rel="noopener">Ohňostroje</a><a href="${g(`${q[2]} ${city} ${ml}`)}" target="_blank" rel="noopener">Průvody</a>`;el.hidden=false}
 async function loadEvents(force){const box=$('evList');if(!box)return;const dates=stayDates();
  if(!addr||!dates.length){box.innerHTML='<p class="mut">Zadejte adresu ubytování a datum příjezdu, a my najdeme, co se v okolí během pobytu děje.</p>';return}
  const key=evKey();if(!force&&EV&&EV.key===key){renderEvents();return}if(evBusy)return;evBusy=true;
- box.innerHTML='<p class="mut">Zjišťujeme svátky, trhy a akce v okolí ve vašem termínu…</p>';const rad=+$('radius').value;
- const parts=await Promise.all([evHolidays(dates),evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])]);
+ box.innerHTML='<p class="mut">Zjišťujeme ohňostroje, průvody, svátky a trhy v okolí ve vašem termínu…</p>';const rad=+$('radius').value;
+ const parts=await Promise.all([evTrad(dates,rad).catch(()=>[]),evHolidays(dates),evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])]);
  EV={key,items:parts.flat()};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
-const EVT={svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
+const EVT={ohnostroj:['Ohňostroj','#C0392B'],pruvod:['Průvod','#7a3e9d'],slavnost:['Slavnost','#0E1626'],svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
 function evShort(d){const x=new Date(d+'T12:00');return x.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}
-function renderEvents(){const box=$('evList');if(!box)return;const it=EV?.items||[];
- if(!it.length){box.innerHTML='<p class="mut">V tomto termínu jsme v okolí nenašli žádné svátky ani pravidelné akce. Zkuste větší dosah nebo se podívejte na web místního infocentra.</p>';return}
- const order=['svatek','festival','vanoce','trh'];const sorted=[...it].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)||String(a.dates[0]).localeCompare(b.dates[0]));
- box.innerHTML=sorted.map((e,k)=>{const t=EVT[e.type];const idx=it.indexOf(e);return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}
-  <div class="evdates"><span class="small mut">${e.fuzzy?'Termín':'Kdy'}:</span>${e.dates.slice(0,10).map(d=>`<button type="button" class="evd" data-ev="${idx}" data-date="${d}" title="Přidat do vlastního programu na tento den">${esc(evShort(d))} <b>+</b></button>`).join('')}${e.dates.length>10?`<span class="small mut">a dalších ${e.dates.length-10}</span>`:''}</div>
-  ${safeUrl(e.link)?`<a class="small" href="${esc(e.link)}" target="_blank" rel="noopener">Více informací</a>`:''}</article>`}).join('')}
+function evCard(e,idx){const t=EVT[e.type]||EVT.festival;return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}${e.far?'<p class="evfar">Dál od ubytování, ale stojí za výlet.</p>':''}
+  <div class="evdates"><span class="small mut">${e.fuzzy?'Termín':'Kdy'}:</span>${e.dates.slice(0,10).map(d=>`<button type="button" class="evd${fixed.some(f=>f.day===dayOf(d)&&f.text===e.title)?' on':''}" data-ev="${idx}" data-date="${d}" title="Přidat do vlastního programu na tento den">${esc(evShort(d))}${e.time?' '+esc(e.time):''} <b>+</b></button>`).join('')}${e.dates.length>10?`<span class="small mut">a dalších ${e.dates.length-10}</span>`:''}</div>
+  ${safeUrl(e.link)?`<a class="small" href="${esc(e.link)}" target="_blank" rel="noopener">Více informací</a>`:''}</article>`}
+function renderEvents(){const box=$('evList');if(!box)return;const it=EV?.items||[];renderEvSearch();
+ if(!it.length){box.innerHTML='<p class="mut">V tomto termínu jsme v okolí nenašli žádné svátky ani pravidelné akce. Zkuste větší dosah nebo vyhledávání v místních zdrojích níže.</p>';return}
+ const order=['ohnostroj','pruvod','slavnost','festival','svatek','vanoce','trh'];const srt=a=>[...a].sort((x,y)=>String(x.dates[0]).localeCompare(y.dates[0])||order.indexOf(x.type)-order.indexOf(y.type));
+ const top=srt(it.filter(e=>!['trh','vanoce'].includes(e.type))),mk=srt(it.filter(e=>['trh','vanoce'].includes(e.type)));
+ const card=e=>evCard(e,it.indexOf(e));
+ box.innerHTML=(top.length?`<div class="evsec"><h3 class="evh">Ohňostroje, průvody a slavnosti</h3><div class="evgrid">${top.map(card).join('')}</div></div>`:'<p class="mut">Ohňostroje ani průvody jsme ve vašem termínu nenašli. Zkuste vyhledávání v místních zdrojích níže.</p>')
+  +(mk.length?`<details class="evmore"${top.length?'':' open'}><summary>Trhy a vánoční trhy (${mk.length})</summary><div class="evgrid">${mk.map(card).join('')}</div></details>`:'')}
 $('evList')?.addEventListener('click',e=>{const b=e.target.closest('.evd');if(!b)return;const ev=EV?.items?.[+b.dataset.ev];const day=dayOf(b.dataset.date);if(!ev||!day)return;
  if(fixed.some(f=>f.day===day&&f.text===ev.title)){toast('Tahle akce už v programu je.');return}
  fixed.push({day,time:ev.time||'',text:ev.title,place:ev.place||''});fixed.sort((a,b)=>a.day-b.day||String(a.time).localeCompare(b.time));store.set('fixed',fixed);renderDays();b.classList.add('on');toast(`Přidáno do programu na den ${day}: ${ev.title}`)});
