@@ -87,7 +87,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 .evsec{margin-top:6px}.evsec h3.evh{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 0 10px;font-family:Inter,system-ui,sans-serif;font-weight:800}
 .evmore{margin-top:18px;background:var(--panel);border-radius:16px;padding:6px 16px}.evmore summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}.evmore .evgrid{margin:6px 0 14px}
 .evfar{font-size:13px;color:var(--terra,#B45A3C);font-weight:600}.evsearch{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.evsearch a{font-weight:600}
-.akce{background:var(--bg)}.akhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.akhead p{margin:6px 0 0;max-width:70ch}
+.akbtns{display:flex;flex-wrap:wrap;gap:10px}#aiStatus{margin:0 0 14px}.akce{background:var(--bg)}.akhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:16px}.akhead p{margin:6px 0 0;max-width:70ch}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.ev h3{font-size:18px;margin:4px 0 0}.ev p{margin:0}
 .evtag{align-self:flex-start;color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}.evdates{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .evd{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer;font-size:14px}.evd:hover{border-color:var(--sun)}.evd.on{background:var(--sun);border-color:var(--sun);color:#0E1626}
@@ -236,7 +236,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 </style>
 <section class="band akce" id="akce">
  <div class="wrap">
-  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Než si vyberete výlety: ohňostroje, průvody, slavnosti, svátky a trhy v okolí přesně ve vašem termínu. Klepnutím na datum akci vložíte do svého programu a plán pobytu s ní počítá.</p></div><button type="button" class="ghost" id="evReload">Načíst znovu</button></div>
+  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Než si vyberete výlety: ohňostroje, průvody, slavnosti, svátky a trhy v okolí přesně ve vašem termínu. Klepnutím na datum akci vložíte do svého programu a plán pobytu s ní počítá.</p></div><div class="akbtns"><button type="button" class="go" id="aiFind">Najít místní akce</button><button type="button" class="ghost" id="evReload">Načíst znovu</button></div></div>
+  <p class="small mut" id="aiStatus" aria-live="polite">Tlačítkem „Najít místní akce“ prohledáme místní kalendáře, weby obcí a informačních center: ohňostroje, průvody, koncerty a slavnosti přesně ve vašem termínu.</p>
   <div id="evList"></div>
   <p class="evsearch small" id="evSearch" hidden></p>
  </div>
@@ -795,7 +796,7 @@ $('conceptList')?.addEventListener('click',e=>{const l=e.target.closest('[data-l
  if(d){const c=concepts[+d.dataset.del];if(c&&confirm(`Smazat koncept „${c.name}“?`)){concepts.splice(+d.dataset.del,1);store.set('concepts',concepts);renderConcepts()}}});
 $('saveConcept')?.addEventListener('click',()=>{if(!saveConcept())toast('Zatím není co uložit. Zadejte adresu nebo vyberte výlety.')});
 function doClear(saved){for(const m of ['trips','hike']){RES[m]={items:[],shown:0};store.set('res-'+m,RES[m])}catFilter.clear();
- addr=null;store.set('addr',null);$('loc').value='';showAddr();radCircle?.remove();radCircle=null;favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);EV=null;store.set('events',null);loadEvents();
+ addr=null;store.set('addr',null);$('loc').value='';showAddr();radCircle?.remove();radCircle=null;favs=[];store.set('favs',favs);planDays=[];planClimate=null;store.set('plan',planDays);store.set('climate',null);fixed=[];store.set('fixed',fixed);blocked=new Set();store.set('blocked',[]);weather=null;store.set('weather',null);EV=null;store.set('events',null);store.set('aiev',null);loadEvents();
  setStatus('');render();renderDays();renderClimate();renderPlan();renderFavs();try{renderWeather()}catch(e){}flowState();$('loc').focus();
  toast(saved?`Vymazáno. Výběr je uložený v konceptech jako „${saved}“.`:'Vymazáno, můžete začít znovu.')}
 $('clearBtn').onclick=()=>{if(busy)return;const has=addr||favs.length||planDays.length||R().items.length;
@@ -939,15 +940,15 @@ async function loadEvents(force){const box=$('evList');if(!box)return;const date
  box.innerHTML='<p class="mut">Zjišťujeme ohňostroje, průvody, svátky a trhy v okolí ve vašem termínu…</p>';const rad=+$('radius').value;
  const first=(await Promise.all([evTrad(dates,rad).catch(()=>[]),evHolidays(dates).catch(()=>[])])).flat();if(first.length){EV={key:'',items:first};renderEvents();box.insertAdjacentHTML('beforeend','<p class="mut small" id="evMoreLoad">Hledáme ještě trhy a festivaly…</p>')}
  const parts=[first,...await Promise.all([evMarkets(dates,rad).catch(()=>[]),evXmas(dates,rad).catch(()=>[]),evFestivals(dates,rad).catch(()=>[])])];
- EV={key,items:parts.flat()};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
-const EVT={ohnostroj:['Ohňostroj','#C0392B'],pruvod:['Průvod','#7a3e9d'],slavnost:['Slavnost','#0E1626'],svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
+ EV={key,items:parts.flat().concat(aiCached())};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
+const EVT={koncert:['Koncert','#2b5d8a'],sport:['Sport','#3d7a3a'],ohnostroj:['Ohňostroj','#C0392B'],pruvod:['Průvod','#7a3e9d'],slavnost:['Slavnost','#0E1626'],svatek:['Svátek','#B45A3C'],trh:['Trh','#2E6F73'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
 function evShort(d){const x=new Date(d+'T12:00');return x.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}
-function evCard(e,idx){const t=EVT[e.type]||EVT.festival;return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}${e.far?'<p class="evfar">Dál od ubytování, ale stojí za výlet.</p>':''}
+function evCard(e,idx){const t=EVT[e.type]||EVT.festival;return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}${e.src==='ai'?' · Z webu':''}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}${e.far?'<p class="evfar">Dál od ubytování, ale stojí za výlet.</p>':''}
   <div class="evdates"><span class="small mut">${e.fuzzy?'Termín':'Kdy'}:</span>${e.dates.slice(0,10).map(d=>`<button type="button" class="evd${fixed.some(f=>f.day===dayOf(d)&&f.text===e.title)?' on':''}" data-ev="${idx}" data-date="${d}" title="Přidat do vlastního programu na tento den">${esc(evShort(d))}${e.time?' '+esc(e.time):''} <b>+</b></button>`).join('')}${e.dates.length>10?`<span class="small mut">a dalších ${e.dates.length-10}</span>`:''}</div>
   ${safeUrl(e.link)?`<a class="small" href="${esc(e.link)}" target="_blank" rel="noopener">Více informací</a>`:''}</article>`}
 function renderEvents(){const box=$('evList');if(!box)return;const it=EV?.items||[];renderEvSearch();
  if(!it.length){box.innerHTML='<p class="mut">V tomto termínu jsme v okolí nenašli žádné svátky ani pravidelné akce. Zkuste větší dosah nebo vyhledávání v místních zdrojích níže.</p>';return}
- const order=['ohnostroj','pruvod','slavnost','festival','svatek','vanoce','trh'];const srt=a=>[...a].sort((x,y)=>String(x.dates[0]).localeCompare(y.dates[0])||order.indexOf(x.type)-order.indexOf(y.type));
+ const order=['ohnostroj','pruvod','slavnost','festival','koncert','sport','svatek','vanoce','trh'];const srt=a=>[...a].sort((x,y)=>String(x.dates[0]).localeCompare(y.dates[0])||order.indexOf(x.type)-order.indexOf(y.type));
  const top=srt(it.filter(e=>!['trh','vanoce'].includes(e.type))),mk=srt(it.filter(e=>['trh','vanoce'].includes(e.type)));
  const card=e=>evCard(e,it.indexOf(e));
  box.innerHTML=(top.length?`<div class="evsec"><h3 class="evh">Ohňostroje, průvody a slavnosti</h3><div class="evgrid">${top.map(card).join('')}</div></div>`:'<p class="mut">Ohňostroje ani průvody jsme ve vašem termínu nenašli. Zkuste vyhledávání v místních zdrojích níže.</p>')
@@ -956,6 +957,43 @@ $('evList')?.addEventListener('click',e=>{const b=e.target.closest('.evd');if(!b
  if(fixed.some(f=>f.day===day&&f.text===ev.title)){toast('Tahle akce už v programu je.');return}
  fixed.push({day,time:ev.time||'',text:ev.title,place:ev.place||''});fixed.sort((a,b)=>a.day-b.day||String(a.time).localeCompare(b.time));store.set('fixed',fixed);renderDays();b.classList.add('on');toast(`Přidáno do programu na den ${day}: ${ev.title}`)});
 $('evReload')?.addEventListener('click',()=>loadEvents(true));
+// ---------- místní akce přes Gemini + vyhledávání Google ----------
+const AIKEY=(typeof window!=='undefined'&&typeof window.GEMINI_KEY==='string'&&/^AIza[\w-]{20,}$/.test(window.GEMINI_KEY.trim()))?window.GEMINI_KEY.trim():GKEY;
+const AIMODELS=['gemini-flash-latest','gemini-2.5-flash'];
+const AITYPES={ohnostroj:'ohnostroj',pruvod:'pruvod',slavnost:'slavnost',festival:'festival',trh:'trh',koncert:'koncert',sport:'sport',jine:'festival'};
+let aiBusy=false;
+function aiPrompt(dates,rad){const city=(addr.label||'').split(',').slice(0,2).join(',').trim();
+ return `Jsi pečlivý průvodce. Vyhledej na webu veřejné akce, které se konají v okolí místa „${city}“ (souřadnice ${addr.lat.toFixed(4)}, ${addr.lng.toFixed(4)}) do vzdálenosti asi ${rad} km, v termínu ${dates[0]} až ${dates[dates.length-1]}.
+Hledej hlavně: ohňostroje, průvody, karnevaly, místní slavnosti a poutě, festivaly, koncerty pod širým nebem, výjimečné trhy (vánoční, řemeslné, bleší, gastronomické), světelné show a sportovní akce pro diváky.
+Hledej v místním jazyce na webech informačních center, obcí, regionálních zpravodajů a pořadatelů. Uváděj jen akce, jejichž datum v tomto termínu je potvrzené zdrojem. Nevymýšlej. Vynech běžné týdenní trhy a stálé expozice.
+Odpověz POUZE jako JSON pole (bez dalšího textu), nejvýše 15 položek, každá:
+{"title":"původní název akce","type":"ohnostroj|pruvod|slavnost|festival|trh|koncert|sport|jine","date_start":"YYYY-MM-DD","date_end":"YYYY-MM-DD","time":"HH:MM nebo prázdné","place":"obec a místo konání","lat":číslo nebo null,"lng":číslo nebo null,"note":"1–2 věty česky, co tam člověk zažije a proč jít","url":"odkaz na zdroj"}`}
+function aiParse(txt){const s=String(txt||'');const a=s.indexOf('['),b=s.lastIndexOf(']');if(a<0||b<=a)return[];try{const j=JSON.parse(s.slice(a,b+1));return Array.isArray(j)?j:[]}catch(e){return[]}}
+async function aiCall(prompt){let last;
+ for(const m of AIMODELS){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AIKEY},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.2}})});
+  if(r.status===404){last=r;continue}
+  if(!r.ok){const e=new Error('ai');e.status=r.status;try{e.msg=(await r.json()).error?.message||''}catch(x){}throw e}
+  const j=await r.json();const c=j.candidates?.[0];return{text:(c?.content?.parts||[]).map(p=>p.text||'').join(''),src:(c?.groundingMetadata?.groundingChunks||[]).map(g=>g.web).filter(Boolean)}}
+ const e=new Error('ai');e.status=last?.status||404;throw e}
+function aiKey(){return 'ai|'+evKey()}
+function aiCached(){const c=store.get('aiev',null);return c&&c.key===aiKey()?c.items:[]}
+async function findLocalEvents(){const st=$('aiStatus');const dates=stayDates();
+ if(!AIKEY){st.textContent='Pro hledání místních akcí je potřeba klíč Google v config.js.';return}
+ if(!addr||!dates.length){st.textContent='Nejdřív zadejte adresu ubytování a datum příjezdu.';return}
+ if(aiBusy)return;aiBusy=true;$('aiFind').disabled=true;st.textContent='Prohledáváme místní kalendáře akcí, weby obcí a informačních center… (obvykle 15–40 s)';
+ try{const rad=+$('radius').value;const {text,src}=await aiCall(aiPrompt(dates,rad));const raw=aiParse(text);
+  const items=[];for(const x of raw){if(!x||!x.title)continue;const a=String(x.date_start||'').slice(0,10),b=String(x.date_end||x.date_start||'').slice(0,10);
+   const ds=dates.filter(d=>d>=a&&d<=(b||a));if(!ds.length)continue;
+   const ll=Number.isFinite(+x.lat)&&Number.isFinite(+x.lng)&&x.lat!==null&&x.lng!==null&&Math.abs(+x.lat)>0.01?{lat:+x.lat,lng:+x.lng}:null;const air=ll?hav(addr,ll):0;
+   if(ll&&air>Math.max(rad*1.6,rad+40))continue;
+   const url=safeUrl(x.url)||safeUrl(src[0]?.uri)||'';
+   items.push({type:AITYPES[x.type]||'festival',title:String(x.title).slice(0,120),note:String(x.note||'').slice(0,300)+' Nalezeno na webu, termín si ověřte u pořadatele.',dates:ds,time:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time:'',place:String(x.place||'').slice(0,120),air,far:air>rad,link:url,src:'ai'})}
+  store.set('aiev',{key:aiKey(),items});EV={key:EV?.key||evKey(),items:(EV?.items||[]).filter(e=>e.src!=='ai').concat(items)};store.set('events',EV);renderEvents();try{renderPlan()}catch(e){}
+  st.textContent=items.length?`Nalezeno ${items.length} místních akcí – jsou označené „Z webu“.`:'Na webu jsme pro váš termín žádné další místní akce nenašli.'}
+ catch(e){st.textContent=e.status===403?'Služba Gemini není u vašeho klíče povolená. Zapněte v Google Cloud „Generative Language API“ a přidejte ji ke klíči.':e.status===429?'Dnešní limit hledání je vyčerpaný, zkuste to zítra.':e.status===400&&/location|region/i.test(e.msg||'')?'Služba Gemini teď z tohoto místa nefunguje.':'Hledání se nepovedlo, zkuste to prosím znovu.'}
+ finally{aiBusy=false;$('aiFind').disabled=false}}
+$('aiFind')?.addEventListener('click',findLocalEvents);
+
 function dayEvents(n){const d=stayDates()[n-1];if(!d||!EV?.items)return[];return EV.items.filter(e=>e.dates.includes(d)&&!e.fuzzy)}
 
 // ---------- vlastní tipy ----------
