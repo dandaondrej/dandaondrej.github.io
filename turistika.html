@@ -77,6 +77,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .det h2{font-size:clamp(26px,3.4vw,36px)}
 .kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:16px 0}
 .kpi div{background:var(--panel);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:22px}.kpi span{font-size:13px;color:var(--mut)}
+#detMap{height:min(60vh,460px);border-radius:16px;border:1px solid var(--line);margin-top:8px;z-index:1}
 #prof{width:100%;height:auto;display:block;touch-action:pan-y}
 .profbox{position:relative;margin-top:6px}
 .ptip{position:absolute;top:4px;background:var(--deep);color:#fff;font-size:12px;border-radius:8px;padding:3px 8px;pointer-events:none;transform:translateX(-50%);white-space:nowrap}
@@ -248,11 +249,13 @@ $('srcNote').innerHTML=MAPY?'Mapa a plánování tras: Mapy.com (turistická map
 
 // ---------- mapa ----------
 const map=L.map('map',{zoomControl:true}).setView(start?[start.lat,start.lng]:[49.8,15.5],start?13:7);
-if(MAPY){L.tileLayer(`https://api.mapy.com/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=${encodeURIComponent(MAPY)}`,{minZoom:0,maxZoom:19,attribution:'<a href="https://api.mapy.com/copyright" target="_blank" rel="noopener">&copy; Seznam.cz a.s. a další</a>'}).addTo(map);
- const Logo=L.Control.extend({options:{position:'bottomleft'},onAdd(){const c=L.DomUtil.create('div','mapylogo');c.innerHTML='<a href="https://mapy.com/" target="_blank" rel="noopener"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com"></a>';L.DomEvent.disableClickPropagation(c);return c}});new Logo().addTo(map)}
-else{L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
- L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',{maxZoom:18,opacity:.7,attribution:'trasy © <a href="https://waymarkedtrails.org">Waymarked Trails</a>'}).addTo(map)}
-const lay=L.layerGroup().addTo(map);let startMk=null,hoverMk=null;
+function addBase(m){
+if(MAPY){L.tileLayer(`https://api.mapy.com/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=${encodeURIComponent(MAPY)}`,{minZoom:0,maxZoom:19,attribution:'<a href="https://api.mapy.com/copyright" target="_blank" rel="noopener">&copy; Seznam.cz a.s. a další</a>'}).addTo(m);
+ const Logo=L.Control.extend({options:{position:'bottomleft'},onAdd(){const c=L.DomUtil.create('div','mapylogo');c.innerHTML='<a href="https://mapy.com/" target="_blank" rel="noopener"><img src="https://api.mapy.com/img/api/logo.svg" alt="Mapy.com"></a>';L.DomEvent.disableClickPropagation(c);return c}});new Logo().addTo(m)}
+else{L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© přispěvatelé <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+ L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',{maxZoom:18,opacity:.7,attribution:'trasy © <a href="https://waymarkedtrails.org">Waymarked Trails</a>'}).addTo(m)}}
+addBase(map);
+const lay=L.layerGroup().addTo(map);let startMk=null,hoverMk=null,dmap=null,dHover=null;
 const pinIcon=(txt,col)=>L.divIcon({className:'',html:`<div class="pin" style="background:${col}">${esc(txt)}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
 function drawStart(){if(startMk)startMk.remove();if(!start)return;startMk=L.marker([start.lat,start.lng],{icon:pinIcon('P','#0E1626'),title:'Start'}).addTo(map).bindTooltip('Start: '+start.label)}
 drawStart();
@@ -471,8 +474,8 @@ function bindProfile(p){const svg=$('prof');if(!svg)return;const box=svg.parentE
  const n=p.samples.length,km=p.samples[n-1].km;
  const mv=ev=>{const r=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const x=cx/r.width*640;const k=Math.max(0,Math.min(km,(x-40)/(640-48)*km));const i=Math.round(k/km*(n-1));const s=p.samples[i];
   const ln=$('profLine');ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('opacity','.5');tip.hidden=false;tip.style.left=cx+'px';tip.textContent=`km ${fmtKm(s.km)} · ${Math.round(p.el[i])} m · ${fmtH(p.t[i])}`;
-  if(!hoverMk)hoverMk=L.circleMarker([s.lat,s.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E1626',fillOpacity:1}).addTo(map);else hoverMk.setLatLng([s.lat,s.lng])};
- const out=()=>{tip.hidden=true;$('profLine')?.setAttribute('opacity','0');hoverMk?.remove();hoverMk=null};
+  if(!hoverMk)hoverMk=L.circleMarker([s.lat,s.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E1626',fillOpacity:1}).addTo(map);else hoverMk.setLatLng([s.lat,s.lng]);if(dmap){if(!dHover)dHover=L.circleMarker([s.lat,s.lng],{radius:8,color:'#fff',weight:3,fillColor:'#0E1626',fillOpacity:1}).addTo(dmap);else dHover.setLatLng([s.lat,s.lng])}};
+ const out=()=>{tip.hidden=true;$('profLine')?.setAttribute('opacity','0');hoverMk?.remove();hoverMk=null;dHover?.remove();dHover=null};
  svg.addEventListener('mousemove',mv);svg.addEventListener('touchmove',mv,{passive:true});svg.addEventListener('mouseleave',out);svg.addEventListener('touchend',out)}
 function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden=true;return}const S0=p.start||start;
  const b=bestStart(p.mins);const t0=b?b.h*60:9*60;const clock=km=>{const i=Math.min(p.samples.length-1,Math.round(km/p.samples[p.samples.length-1].km*(p.samples.length-1)));return hhmm(t0+p.t[i])};
@@ -491,14 +494,22 @@ function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden
  el.innerHTML=`<p class="small mut" style="margin:0 0 6px">${esc(ACT[p.act].l[0].toUpperCase()+ACT[p.act].l.slice(1))} · ${p.shape==='outback'?'tam a zpět':'okruh'} · start ${esc(S0.label)}</p><h2>${esc(p.name)}</h2>
  <div class="kpi"><div><b>${fmtKm(p.km)} km</b><span>délka</span></div><div><b>${fmtH(p.mins)}</b><span>čistý čas ${p.act==='foot'?'chůze':'jízdy'}</span></div>${p.noEle?'<div><b>?</b><span>převýšení se nepodařilo zjistit</span></div>':`<div><b>↑ ${p.up} m</b><span>stoupání</span></div><div><b>↓ ${p.dn} m</b><span>klesání</span></div><div><b>${p.max} m</b><span>nejvyšší bod</span></div>`}<div><b class="tag d${p.diff}" style="font-size:15px">${DIFF[p.diff]}</b><span>náročnost</span></div></div>
  ${wxTxt?`<p class="hint"><b>Počasí:</b> ${esc(wxTxt)} ${wx&&wxSel!=null?`(${esc(dayName(wx.daily.time[wxSel]))})`:''}</p>`:''}${kidsWarn}
+ <h3 style="margin-top:18px">Mapa trasy</h3><div id="detMap" class="detmap" role="region" aria-label="Mapa trasy výletu"></div><p class="small mut">Šipky ukazují směr chůze. Číslované body odpovídají rozpisu po trase.</p>
  <h3 style="margin-top:18px">Výškový profil</h3>${p.noEle?'<p class="mut">Výšková data se teď nepodařilo načíst. Zkuste návrh za chvíli zopakovat.</p>':`<div class="profbox">${profileSVG(p)}</div>`}<p class="small mut">Přejeďte prstem nebo myší po profilu a místo se ukáže na mapě. K času připočtěte přestávky.</p>
- <div class="cols"><div><h3>Po trase</h3><ol class="itin">${steps.map(s=>`<li><span class="km">km ${fmtKm(s.km)}<small>${clock(s.km)} · ${eleAt(s.km)} m</small></span><span class="ln"><i style="background:${s.c}"></i></span><span class="tx"><b>${esc(s.b)}</b><span>${esc(s.s)}</span></span></li>`).join('')}</ol></div>
+ <div class="cols"><div><h3>Po trase</h3><ol class="itin">${(()=>{let no=0;return steps.map(s=>({...s,no:(s.b==='Start'||s.b==='Cíl u auta')?'':String(++no)}))})().map(s=>`<li><span class="km">km ${fmtKm(s.km)}<small>${clock(s.km)} · ${eleAt(s.km)} m</small></span><span class="ln"><i style="background:${s.c}"></i></span><span class="tx"><b>${s.no?s.no+'. ':''}${esc(s.b)}</b><span>${esc(s.s)}</span></span></li>`).join('')}</ol></div>
  <div><h3>Občerstvení a voda</h3>${p.food==null?'<p class="mut">Seznam občerstvení se teď nepodařilo načíst.</p>':food.length?`${p.rated?`<p class="small mut">Vybíráme jen podniky s hodnocením Google aspoň 4,2 a dost recenzemi${p.foodSkip?`, ${p.foodSkip} slabších jsme vynechali`:''}. Pořadí je podle trasy.</p>`:'<p class="small mut">Hodnocení teď není k dispozici, podniky jsou z OpenStreetMap.</p>'}<div class="food">${food.map(f=>{const m=arr(f.km);const op=openAt(f.periods,dayIso,m);return`<div><b>${esc(f.name||f.kind)}</b>${esc(f.kind)} · km ${fmtKm(f.km)}${f.rating?` · ★ ${String(f.rating).replace('.',',')} (${f.ratingN.toLocaleString('cs-CZ')})`:''}${PRICE[f.price]?` · ${PRICE[f.price]}`:''}${f.off>0.12?` · ${Math.round(f.off*1000)} m od trasy`:''}${op===true?`<br><span style="color:var(--good);font-weight:700">Když tam budete (${hhmm(m)}), má otevřeno</span>`:op===false?`<br><span class="warn">Když tam budete (${hhmm(m)}), má podle Google zavřeno</span>`:f.hours?`<br><span class="mut">Otevřeno: ${esc(f.hours)}</span>`:''}${foodLinks(f)}</div>`}).join('')}</div>`:`<p class="hint">${p.foodN?'Po cestě jsou jen slabě hodnocené podniky. ':''}Vezměte si svačinu a pití s sebou.</p>`}
  ${water.length?`<p class="small" style="margin-top:10px">Pitná voda: ${water.slice(0,4).map(w=>`km ${fmtKm(w.km)}`).join(', ')}</p>`:''}
  <p class="small mut" style="margin-top:10px">${p.act==='foot'?'Na každou hodinu chůze počítejte aspoň 0,5 l vody, v horku víc.':'Na kolo vezměte lahev, náhradní duši a světla.'}</p></div></div>
  <div class="btns"><a class="go" style="display:inline-flex;align-items:center;text-decoration:none;font-size:16px;min-height:46px" href="${mapyUrl(p)}" target="_blank" rel="noopener">Otevřít v Mapy.cz</a><button type="button" class="ghost" id="gpxBtn">Stáhnout GPX</button><button type="button" class="ghost" id="toPlan">Přidat do plánu pobytu</button>${stay&&!S0.stay?`<a class="ghost" href="https://www.google.com/maps/dir/?api=1&origin=${stay.lat},${stay.lng}&destination=${S0.lat},${S0.lng}&travelmode=driving" target="_blank" rel="noopener">Navigovat autem ke startu</a>`:''}</div>
  <p class="note" style="margin-top:14px">Trasu před odchodem zkontrolujte v mapě. Po dešti a v zimě mohou být cesty rozbahněné nebo zledovatělé.</p>`;
- el.hidden=false;bindProfile(p);$('gpxBtn').onclick=()=>gpx(p);$('toPlan').onclick=()=>toPlan(p)}
+ el.hidden=false;buildDetMap(p,steps);bindProfile(p);$('gpxBtn').onclick=()=>gpx(p);$('toPlan').onclick=()=>toPlan(p)}
+function buildDetMap(p,steps){if(dmap){dmap.remove();dmap=null;dHover=null}const box=$('detMap');if(!box)return;
+ dmap=L.map(box,{scrollWheelZoom:false});addBase(dmap);
+ const line=L.polyline(p.coords,{color:'#B45A3C',weight:6,opacity:.95}).addTo(dmap);
+ const S=p.samples,n=S.length;for(let k=1;k<6;k++){const i=Math.floor(n*k/6),a=S[i],b=S[Math.min(n-1,i+2)];const ang=brg(a,b);L.marker([a.lat,a.lng],{icon:L.divIcon({className:'',html:`<div style="transform:rotate(${ang}deg);color:#B45A3C;font-size:20px;line-height:20px;text-shadow:0 0 3px #fff,0 0 3px #fff">▲</div>`,iconSize:[20,20],iconAnchor:[10,10]}),interactive:false}).addTo(dmap)}
+ let no=0;for(const st of steps){if(st.b==='Start'||st.b==='Cíl u auta')continue;const pt=S[Math.min(n-1,Math.round(st.km/S[n-1].km*(n-1)))];no++;L.marker([pt.lat,pt.lng],{icon:pinIcon(String(no),st.c)}).addTo(dmap).bindTooltip(`${no}. ${esc(st.b)} · km ${fmtKm(st.km)}`)}
+ L.marker([p.coords[0][0],p.coords[0][1]],{icon:pinIcon('P','#0E1626')}).addTo(dmap).bindTooltip('Start a cíl u auta');
+ dmap.fitBounds(line.getBounds(),{padding:[24,24]});setTimeout(()=>dmap&&dmap.invalidateSize(),60)}
 function mapyUrl(p){const S0=p.start||start;const rt=ACT[p.act].mapy;const w=p.pts.slice(1,p.shape==='outback'?undefined:-1);const end=p.shape==='outback'?S0:p.pts[p.pts.length-1];
  const wp=p.shape==='outback'?p.pts.slice(1):w;return`https://mapy.com/fnc/v1/route?mapset=outdoor&start=${S0.lng.toFixed(6)},${S0.lat.toFixed(6)}&end=${end.lng.toFixed(6)},${end.lat.toFixed(6)}&routeType=${rt}${wp.length?'&waypoints='+wp.map(x=>`${x.lng.toFixed(6)},${x.lat.toFixed(6)}`).join(';'):''}`}
 function gpx(p){const x=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
