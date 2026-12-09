@@ -438,7 +438,7 @@ function bindProfile(p){const svg=$('prof');if(!svg)return;const box=svg.parentE
   if(!hoverMk)hoverMk=L.circleMarker([s.lat,s.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E1626',fillOpacity:1}).addTo(map);else hoverMk.setLatLng([s.lat,s.lng])};
  const out=()=>{tip.hidden=true;$('profLine')?.setAttribute('opacity','0');hoverMk?.remove();hoverMk=null};
  svg.addEventListener('mousemove',mv);svg.addEventListener('touchmove',mv,{passive:true});svg.addEventListener('mouseleave',out);svg.addEventListener('touchend',out)}
-function renderDetail(){const S0=p.start||start;const p=props[active];const el=$('det');if(!p){el.hidden=true;return}
+function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden=true;return}const S0=p.start||start;
  const b=bestStart(p.mins);const t0=b?b.h*60:9*60;const clock=km=>{const i=Math.min(p.samples.length-1,Math.round(km/p.samples[p.samples.length-1].km*(p.samples.length-1)));return hhmm(t0+p.t[i])};
  const eleAt=km=>Math.round(p.el[Math.min(p.samples.length-1,Math.round(km/p.samples[p.samples.length-1].km*(p.samples.length-1)))]);
  const food=(p.food||[]).filter(f=>!f.water),water=(p.food||[]).filter(f=>f.water);
