@@ -398,7 +398,7 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
  if(!start){setStatus('Nejdřív vyberte, odkud vyrážíte.',true);$('start').focus();return}
  const o=opts();saveOpts();$('goBtn').disabled=true;$('load').hidden=false;setStatus('Hledáme zajímavá místa v okolí…');props=[];active=-1;$('props').innerHTML='';$('det').hidden=true;lay.clearLayers();
  try{let hl=[];try{hl=await fetchHighlights(start,Math.min(o.km*0.45,25))}catch(err){setStatus('Mapa zajímavostí (OpenStreetMap) je přetížená, navrhneme trasy bez nich…')}
-  const lens=(o.diff==='mix'?[0.6,1,1.55]:[0.8,1,1.25]).map(f=>Math.max(ACT[o.act].min*0.7,o.km*f));
+  const lens=(o.diff==='mix'?[0.45,1,1.6]:[0.8,1,1.25]).map(f=>Math.max(ACT[o.act].min*0.7,o.km*f));
   const cands=[];for(const L of lens){const cs=candidates(start,hl,o,L);const real=cs.filter(x=>x.via.length),geo=cs.filter(x=>!x.via.length);for(const x of real.slice(0,3).concat(geo).slice(0,o.diff==='mix'?3:4))cands.push({...x,L})}
   if(!cands.length)throw new Error('nocand');
   setStatus(`Plánujeme ${cands.length} variant po cestách a stezkách…`);
