@@ -47,7 +47,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
   <p><b>Kam vyrazit z místa, kde bydlíte.</b> Zadejte adresu ubytování a co vás baví. Najdeme výlety, restaurace i vyhlídky s hodnocením, spočítáme cestu autem a podle počasí rozplánujeme celý pobyt.</p>
   <div class="tabs" role="tablist">
    <button class="tab" role="tab" id="tabTrips" aria-selected="true">Výlety a zážitky</button>
-   <button class="tab" role="tab" id="tabHike" aria-selected="false">Pěší turistika</button>
+   <button class="tab" role="tab" id="tabHike" aria-selected="false">Pěší turistika a kolo</button>
   </div>
  </div>
 </header>
@@ -488,7 +488,7 @@ const syncRad=()=>{$('radOut').textContent=$('radius').value+' km'};syncRad();$(
 
 function setMode(m){if(m===mode)return;mode=m;$('tabTrips').setAttribute('aria-selected',m==='trips');$('tabHike').setAttribute('aria-selected',m==='hike');
  $('catBox').hidden=m==='hike';$('hikeBox').hidden=m!=='hike';$('go').textContent=m==='hike'?'Najít turistické trasy':'Najít výlety';$('countLbl').textContent=m==='hike'?'Kolik tras najednou':'Kolik tipů najednou';catFilter.clear();render()}
-$('tabTrips').onclick=()=>setMode('trips');$('tabHike').onclick=()=>setMode('hike');
+$('tabTrips').onclick=()=>setMode('trips');$('tabHike').onclick=()=>{location.href='turistika.html'};
 
 // ---------- našeptávač (Photon) ----------
 function photonLabel(p){const street=[p.street,p.housenumber].filter(Boolean).join(' ');const city=[p.postcode,p.city||p.town||p.village||p.district].filter(Boolean).join(' ');
