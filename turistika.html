@@ -389,9 +389,10 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
   setStatus('Počítáme převýšení…');
   await pool(routed,3,async r=>{const S=sampleRoute(r.coords,Math.min(200,Math.max(60,Math.round(r.km*12))));let el;try{el=await elevations(S)}catch(e){el=S.map(()=>0)}const C=climb(el);r.samples=S;r.el=C.s;r.up=C.up;r.dn=C.dn;r.max=C.max;r.min=C.min;r.t=timing(S,C.s,o.act,o.kids);r.mins=r.t[r.t.length-1];
    r.hl=along(r.coords,hl,0.2);const seen=new Set();r.hl=r.hl.filter(h=>{const k=h.name||h.type+h.lat.toFixed(3);if(seen.has(k))return false;seen.add(k);return true});
-   r.score=r.hl.reduce((s,h)=>s+h.w,0)*0.8-Math.abs(r.km-o.km)/o.km*8-hillFit(r.up,r.km,o.hill)*3-(o.kids&&diffOf(r.km,r.up,o.act)===3?4:0)+(r.hl.length?0:-2)});
+   r.score=r.hl.reduce((s,h)=>s+h.w*(h.km<0.6||h.km>r.km-0.6?0.3:1),0)*0.8-Math.abs(r.km-o.km)/o.km*8-hillFit(r.up,r.km,o.hill)*3-(o.kids&&diffOf(r.km,r.up,o.act)===3?4:0)+(r.hl.length?0:-2)});
   const uniq=[];for(const r of routed.sort((a,b)=>b.score-a.score)){if(uniq.some(u=>Math.abs(u.km-r.km)/r.km<0.06&&Math.abs(u.up-r.up)<40))continue;uniq.push(r);if(uniq.length>=3)break}
-  props=uniq.map((r,i)=>({...r,id:i,start:{lat:start.lat,lng:start.lng,label:start.label},act:o.act,shape:o.shape,kids:o.kids,diff:diffOf(r.km,r.up,o.act),name:routeName(r,o)}));
+  const names=new Set();for(const r of uniq){let n=routeName(r,o);if(names.has(n)){const m=r.samples[Math.floor(r.samples.length/3)];n+=` (přes ${dirName(brg(start,m)).replace(/^./,c=>c)})`}names.add(n);r._name=n}
+  props=uniq.map((r,i)=>({...r,id:i,start:{lat:start.lat,lng:start.lng,label:start.label},act:o.act,shape:o.shape,kids:o.kids,diff:diffOf(r.km,r.up,o.act),name:r._name}));
   setStatus('Hledáme občerstvení a vodu po cestě…');
   try{let f=[];try{f=await fetchFood(props)}catch(e){}const g=await gFood(props).catch(()=>[]);for(const x of g){const d=f.find(o=>!o.water&&hav(o,x)<0.06);if(d){d.rating=x.rating;d.ratingN=x.ratingN;if(!d.name)d.name=x.name}else f.push(x)}if(!f.length&&!GKEY)throw new Error('food');for(const p of props){const all=along(p.coords,f,0.35);p.foodN=all.filter(x=>!x.water).length;p.food=pickFood(all)}}catch(err){for(const p of props)p.food=null}
   store.set('tk-last',{start,o,props:props.map(slimP)});
@@ -400,7 +401,7 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
  catch(err){setStatus(err.message==='noroute'||err.message==='nocand'?'Pro tuto délku jsme z tohoto místa nenašli vhodnou trasu. Zkuste jinou délku nebo jiný start.':err.status===401||err.status===403?'Klíč Mapy.com nefunguje (zkontrolujte ho v config.js a povolenou doménu).':'Plánovací služba teď neodpovídá, zkuste to prosím znovu.',true)}
  finally{$('goBtn').disabled=false;$('load').hidden=true}}
 $('tkForm').addEventListener('submit',plan);
-function routeName(r,o){const top=r.hl.filter(h=>h.name).sort((a,b)=>b.w-a.w).slice(0,2).sort((a,b)=>a.km-b.km);
+function routeName(r,o){const inner=r.hl.filter(h=>h.name&&h.km>0.6&&h.km<r.km-0.6);const top=(inner.length?inner:r.hl.filter(h=>h.name)).sort((a,b)=>b.w-a.w).slice(0,2).sort((a,b)=>a.km-b.km);
  const kind=o.shape==='outback'?'Tam a zpět':'Okruh';
  if(top.length)return`${kind}: ${top.map(h=>h.name).join(' a ')}`;
  const mid=r.samples[Math.floor(r.samples.length/(o.shape==='outback'?2:3))];return`${kind} směrem na ${dirName(brg(start,mid))}`}
@@ -446,7 +447,7 @@ function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden
   .sort((a,b)=>a.km-b.km);if(p.shape==='outback'){const turn=p.km/2;steps.push({km:turn,c:'#B45A3C',b:'Otočka',s:'Odtud stejnou cestou zpět'});steps.sort((a,b)=>a.km-b.km)}
 {const n=p.el.length;let iM=0,im=0;for(let i=1;i<n;i++){if(p.el[i]>p.el[iM])iM=i;if(p.el[i]<p.el[im])im=i}
   const near=km=>steps.some(x=>Math.abs(x.km-km)<0.4);const kM=p.samples[iM].km,km_=p.samples[im].km;
-  if(p.max-p.min>40){if(!near(kM)&&kM>0.3&&kM<p.km-0.3)steps.push({km:kM,c:'#6b4f2a',b:'Nejvyšší bod trasy',s:`${p.max} m n. m.`});if(!near(km_)&&km_>0.3&&km_<p.km-0.3)steps.push({km:km_,c:'#5a6478',b:'Nejnižší bod trasy',s:`${p.min} m n. m.${km_<kM?'':' – odtud už jen do kopce k autu'}`})}
+  if(p.max-p.min>40){if(!near(kM)&&kM>0.3&&kM<p.km-0.3)steps.push({km:kM,c:'#6b4f2a',b:'Nejvyšší bod trasy',s:`${p.max} m n. m.`});if(!near(km_)&&km_>0.3&&km_<p.km-0.3)steps.push({km:km_,c:'#5a6478',b:'Nejnižší bod trasy',s:`${p.min} m n. m.${km_<kM?'':', k autu se pak stoupá'}`})}
   steps.sort((a,b)=>a.km-b.km)}
  steps.push({km:p.km,c:'#0E1626',b:'Cíl u auta',s:S0.label});
  const kidsWarn=p.kids&&p.diff===3?'<p class="warn">Na děti je tahle trasa dost náročná. Zvažte kratší variantu.</p>':'';
