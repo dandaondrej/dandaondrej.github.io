@@ -120,6 +120,7 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 .chipb{border-radius:5px}
 .inp{border-radius:6px}
 .flowin{scrollbar-width:none}.flowin::-webkit-scrollbar{display:none}
+.top p b{font-weight:inherit}
 .top p{text-shadow:0 0 6px var(--map),0 0 2px var(--map)}
 @media (max-width:640px){.top{background-size:auto 110%;background-position:60% center}.top p{font-size:15.5px}}
 
@@ -194,12 +195,12 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 .clim b{font-weight:600}
 .wd{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:4px 12px}
 .wd.in{outline:0;border-left:3px solid var(--acc)}
-.days{gap:0;border-top:2px solid var(--ink)}
-.day{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 0 18px 4px}
-.day.sel{box-shadow:inset 4px 0 0 var(--acc);padding-left:16px}
-.day.off{border:0;border-bottom:1px dashed var(--line)}
-.day .d{font-family:var(--head);font-size:30px}
-.day h3{font-size:22px}
+#plan .days{gap:0;border-top:2px solid var(--ink)}
+#plan .day{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 0 18px 4px}
+#plan .day.sel{box-shadow:inset 4px 0 0 var(--acc);padding-left:16px}
+#plan .day.off{border:0;border-bottom:1px dashed var(--line)}
+#plan .day .d{font-family:var(--head);font-size:30px}
+#plan .day h3{font-size:22px}
 .wxb{background:none!important;padding:0;font-family:Barlow,system-ui,sans-serif;font-size:14px;letter-spacing:0;margin:2px 0 4px}
 .wxb.good{color:var(--good)}.wxb.ok{color:#8a6100}.wxb.poor{color:var(--acc)}
 .devs{flex-direction:column;gap:2px}
@@ -219,9 +220,16 @@ a{color:var(--sea)}
 .prop[aria-pressed=true]{border-top-color:var(--acc);box-shadow:none;background:none}
 .prop:hover{border-top-color:var(--ink)}
 .food div{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0}
-.det{background:none;border:0;padding:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:18px}
+.det{background:none;border:0;border-radius:0;padding:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:18px}
 .tag.d1,.tag.d2,.tag.d3{background:none!important;padding:0;font-family:var(--head);font-weight:700;font-size:16px;letter-spacing:0}
 .tag.d1{color:var(--good)}.tag.d2{color:#A86F00}.tag.d3{color:var(--acc)}
 .tag.d1::before,.tag.d2::before,.tag.d3::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:currentColor;vertical-align:0}
 .tag.d2::before{transform:rotate(45deg) scale(.9)}
 .tag.d3::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+/* turistika: dny počasí jako pruh, ne karty */
+#wxDays{gap:0;padding-top:8px}
+#wxDays .day{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:6px 14px 10px;box-shadow:none}
+#wxDays .day.stay{background:none}
+#wxDays .day[aria-pressed=true]{box-shadow:inset 0 -4px 0 var(--acc);background:color-mix(in srgb,var(--plate) 70%,transparent)}
+#wxDays .day .t{font-family:var(--head)}
+#wxDays .day .best{position:static;order:-1;background:none;color:var(--good);padding:0;font-size:13px;font-family:var(--head);font-weight:700;justify-self:start}
