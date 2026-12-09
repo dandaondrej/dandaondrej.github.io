@@ -277,7 +277,7 @@ async function loadWeather(){if(!start)return;$('wxDays').innerHTML='<p class="m
  const best=idx.reduce((b,i)=>dayScore(wx,i)>dayScore(wx,b)?i:b,idx[0]);
  if(wxSel==null||!idx.includes(wxSel))wxSel=inStay?(idx.find(i=>D[i]>=today)??idx[0]):0;
  $('wxIntro').textContent=inStay?'Dny vašeho pobytu, pro které už je předpověď. Vyberte den a podle počasí doporučíme, kdy vyrazit.':'Předpověď na nejbližší dny. Vyberte den a doporučíme, kdy vyrazit.';
- $('wxDays').innerHTML=idx.map(i=>{const p=wx.daily.precipitation_probability_max[i];return`<button type="button" class="day${inStay?' stay':''}" data-i="${i}" aria-pressed="${i===wxSel}">${i===best?'<span class="best">nejlepší</span>':''}<b>${esc(dayName(D[i]))}</b><span class="t">${Math.round(wx.daily.temperature_2m_max[i])}°<small class="mut" style="font-size:13px;font-weight:600"> / ${Math.round(wx.daily.temperature_2m_min[i])}°</small></span><span class="r"><span class="dot" style="background:${p<30?'var(--good)':p<60?'var(--warn)':'var(--bad)'}"></span>${esc(WMO(wx.daily.weather_code[i]))}, déšť ${p??'?'} %</span></button>`}).join('');
+ $('wxDays').innerHTML=idx.map(i=>{const p=wx.daily.precipitation_probability_max[i];return`<button type="button" class="day${inStay?' stay':''}" data-i="${i}" aria-pressed="${i===wxSel}">${i===best?'<span class="best">nejlepší</span>':''}<b>${esc(dayName(D[i]))}</b><span class="t">${Math.round(wx.daily.temperature_2m_max[i])}°<small class="mut" style="font-size:13px;font-weight:600"> / ${Math.round(wx.daily.temperature_2m_min[i])}°</small></span><span class="r"><span class="dot" style="background:${p<30?'var(--good)':p<60?'var(--warn)':'var(--bad)'}"></span>${esc(WMO(wx.daily.weather_code[i]))}, srážky ${p??'?'} %</span></button>`}).join('');
  $('wxDays').querySelectorAll('.day').forEach(b=>b.onclick=()=>{wxSel=+b.dataset.i;$('wxDays').querySelectorAll('.day').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDay();if(active>=0)renderDetail()});
  renderDay();if(active>=0)renderDetail()}
 function hourIdx(date){return wx.hourly.time.map((t,i)=>t.startsWith(date)?i:-1).filter(i=>i>=0)}
@@ -314,6 +314,11 @@ async function fetchFood(routes){const pts=r=>{const n=Math.min(40,r.coords.leng
   return{lat,lng,name:t['name:cs']||t.name||'',kind,water:t.amenity==='drinking_water',hours:t.opening_hours||'',cuisine:t.cuisine||'',web:t.website||t['contact:website']||''}}).filter(Boolean)}
 
 // ---------- plánování ----------
+const FPRI={'Horská chata':0,'Restaurace':1,'Hospoda':1,'Pivní zahrádka':1,'Kavárna':2,'Zmrzlina':3,'Pekárna':4,'Občerstvení':4,'Obchod':5};
+function pickFood(all){const out=[];const eat=all.filter(x=>!x.water&&x.name).sort((a,b)=>(FPRI[a.kind]??6)-(FPRI[b.kind]??6)||a.off-b.off);
+ for(const x of eat){if(out.length>=8)break;if(out.some(o=>Math.abs(o.km-x.km)<1.2))continue;out.push(x)}
+ const wat=[];for(const x of all.filter(x=>x.water)){if(wat.length>=4)break;if(wat.some(o=>Math.abs(o.km-x.km)<1.5))continue;wat.push(x)}
+ return out.concat(wat).sort((a,b)=>a.km-b.km)}
 async function routeOnce(pts,act){const a=ACT[act];
  if(MAPY){const s=pts[0],e=pts[pts.length-1],w=pts.slice(1,-1);const u=`https://api.mapy.com/v1/routing/route?start=${s.lng.toFixed(6)},${s.lat.toFixed(6)}&end=${e.lng.toFixed(6)},${e.lat.toFixed(6)}&routeType=${a.mapy}&lang=cs&format=geojson${w.length?'&waypoints='+encodeURIComponent(w.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')):''}&apikey=${encodeURIComponent(MAPY)}`;
   const j=await getJSON(u,{},25000);const g=j.geometry?.geometry||j.geometry;const co=(g?.coordinates||[]).map(c=>[c[1],c[0]]);if(co.length<2)throw new Error('route');return{km:j.length/1000,coords:co}}
@@ -363,9 +368,9 @@ async function plan(e){e?.preventDefault();if(!start){setStatus('Nejdřív vyber
   const uniq=[];for(const r of routed.sort((a,b)=>b.score-a.score)){if(uniq.some(u=>Math.abs(u.km-r.km)/r.km<0.06&&Math.abs(u.up-r.up)<40))continue;uniq.push(r);if(uniq.length>=3)break}
   props=uniq.map((r,i)=>({...r,id:i,act:o.act,shape:o.shape,kids:o.kids,diff:diffOf(r.km,r.up,o.act),name:routeName(r,o)}));
   setStatus('Hledáme občerstvení a vodu po cestě…');
-  try{const f=await fetchFood(props);for(const p of props){p.food=along(p.coords,f,0.35);const s=new Set();p.food=p.food.filter(x=>{const k=x.kind+x.name+x.lat.toFixed(3);if(s.has(k))return false;s.add(k);return true})}}catch(err){for(const p of props)p.food=null}
+  try{const f=await fetchFood(props);for(const p of props){const all=along(p.coords,f,0.35);p.foodN=all.filter(x=>!x.water).length;p.food=pickFood(all)}}catch(err){for(const p of props)p.food=null}
   store.set('tk-last',{start,o,props:props.map(slimP)});
-  renderProps();pick(0);setStatus(`Hotovo: ${props.length} ${props.length===1?'návrh':props.length<5?'návrhy':'návrhů'} trasy.`);
+  renderProps();pick(0);setStatus(`Hotovo: ${props.length} ${props.length===1?'návrh':props.length<5?'návrhy':'návrhů'} trasy.${hl.length?'':' Zajímavosti v okolí se teď nepodařilo načíst, trasy jsou navržené jen podle cest.'}`);
   $('navrhy').scrollIntoView({behavior:'smooth',block:'start'})}
  catch(err){setStatus(err.message==='noroute'||err.message==='nocand'?'Pro tuto délku jsme z tohoto místa nenašli vhodnou trasu. Zkuste jinou délku nebo jiný start.':err.status===401||err.status===403?'Klíč Mapy.com nefunguje (zkontrolujte ho v config.js a povolenou doménu).':'Plánovací služba teď neodpovídá, zkuste to prosím znovu.',true)}
  finally{$('goBtn').disabled=false;$('load').hidden=true}}
@@ -381,7 +386,7 @@ function renderProps(){$('propIntro').textContent=props.length?'Klepněte na ná
  $('props').innerHTML=props.map((p,i)=>`<button type="button" class="prop" data-i="${i}" aria-pressed="${i===active}"><span><span class="tag d${p.diff}">${DIFF[p.diff]}</span></span><h3>${esc(p.name)}</h3>
   <div class="stats"><span>${fmtKm(p.km)} km</span><span>↑ ${p.up} m</span><span>${fmtH(p.mins)}</span></div>
   <span class="hl">${p.hl.length?esc(p.hl.filter(h=>h.w>=1.5).slice(0,4).map(h=>h.name||h.type).join(' · ')):'Klidná trasa bez výrazných zajímavostí'}</span>
-  <span class="hl">${p.food==null?'':p.food.filter(f=>!f.water).length?`Občerstvení po cestě: ${p.food.filter(f=>!f.water).length}×`:'Po cestě bez občerstvení – vezměte svačinu'}</span></button>`).join('');
+  <span class="hl">${p.food==null?'':p.foodN>20?'Vede přes obec, občerstvení je po cestě dost':p.food.filter(f=>!f.water).length?`Občerstvení po cestě: ${p.food.filter(f=>!f.water).length}×`:'Po cestě bez občerstvení – vezměte svačinu'}</span></button>`).join('');
  $('props').querySelectorAll('.prop').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
 function pick(i){active=i;$('props').querySelectorAll('.prop').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));drawRoute();renderDay();renderDetail()}
 function drawRoute(){lay.clearLayers();const p=props[active];if(!p)return;
@@ -422,7 +427,7 @@ function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden
  ${wxTxt?`<p class="hint"><b>Počasí:</b> ${esc(wxTxt)} ${wx&&wxSel!=null?`(${esc(dayName(wx.daily.time[wxSel]))})`:''}</p>`:''}${kidsWarn}
  <h3 style="margin-top:18px">Výškový profil</h3><div class="profbox">${profileSVG(p)}</div><p class="small mut">Přejeďte prstem nebo myší po profilu a místo se ukáže na mapě. K času připočtěte přestávky.</p>
  <div class="cols"><div><h3>Po trase</h3><ol class="itin">${steps.map(s=>`<li><span class="km">km ${fmtKm(s.km)}<small>${clock(s.km)} · ${eleAt(s.km)} m</small></span><span class="ln"><i style="background:${s.c}"></i></span><span class="tx"><b>${esc(s.b)}</b><span>${esc(s.s)}</span></span></li>`).join('')}</ol></div>
- <div><h3>Občerstvení a voda</h3>${p.food==null?'<p class="mut">Seznam občerstvení se teď nepodařilo načíst.</p>':food.length?`<div class="food">${food.slice(0,8).map(f=>`<div><b>${esc(f.name||f.kind)}</b>${esc(f.kind)} · km ${fmtKm(f.km)}${f.hours?`<br><span class="mut">Otevřeno: ${esc(f.hours)}</span>`:''}</div>`).join('')}</div>`:'<p class="hint">Po cestě jsme nenašli žádné občerstvení. Vezměte si svačinu a pití s sebou.</p>'}
+ <div><h3>Občerstvení a voda</h3>${p.foodN>20?`<p class="small mut">Trasa vede přes obec, podniků je kolem ${p.foodN}. Vybrali jsme rozumně rozložená místa po cestě.</p>`:''}${p.food==null?'<p class="mut">Seznam občerstvení se teď nepodařilo načíst.</p>':food.length?`<div class="food">${food.slice(0,8).map(f=>`<div><b>${esc(f.name||f.kind)}</b>${esc(f.kind)} · km ${fmtKm(f.km)}${f.hours?`<br><span class="mut">Otevřeno: ${esc(f.hours)}</span>`:''}</div>`).join('')}</div>`:'<p class="hint">Po cestě jsme nenašli žádné občerstvení. Vezměte si svačinu a pití s sebou.</p>'}
  ${water.length?`<p class="small" style="margin-top:10px">Pitná voda: ${water.slice(0,4).map(w=>`km ${fmtKm(w.km)}`).join(', ')}</p>`:''}
  <p class="small mut" style="margin-top:10px">${p.act==='foot'?'Na každou hodinu chůze počítejte aspoň 0,5 l vody, v horku víc.':'Na kolo vezměte lahev, náhradní duši a světla.'}</p></div></div>
  <div class="btns"><a class="go" style="display:inline-flex;align-items:center;text-decoration:none;font-size:16px;min-height:46px" href="${mapyUrl(p)}" target="_blank" rel="noopener">Otevřít v Mapy.cz</a><button type="button" class="ghost" id="gpxBtn">Stáhnout GPX</button><button type="button" class="ghost" id="toPlan">Přidat do plánu pobytu</button>${stay&&!start.stay?`<a class="ghost" href="https://www.google.com/maps/dir/?api=1&origin=${stay.lat},${stay.lng}&destination=${start.lat},${start.lng}&travelmode=driving" target="_blank" rel="noopener">Navigovat autem ke startu</a>`:''}</div>
