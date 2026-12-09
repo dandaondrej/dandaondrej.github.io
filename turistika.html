@@ -196,6 +196,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('vvo-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('vvo-'+k,JSON.stringify(v))}catch(e){}}};
 const keyOk=(v,re)=>typeof v==='string'&&re.test(v.trim())?v.trim():'';
 const MAPY=keyOk(window.MAPY_KEY,/^[\w-]{20,}$/);
+const GKEY=keyOk(window.GMAPS_KEY,/^AIza[\w-]{20,}$/);
 const OVERPASS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter'];
 const R2=Math.PI/180;
 function hav(a,b){const dLa=(b.lat-a.lat)*R2,dLo=(b.lng-a.lng)*R2,h=Math.sin(dLa/2)**2+Math.cos(a.lat*R2)*Math.cos(b.lat*R2)*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))}
@@ -254,9 +255,12 @@ $('start').addEventListener('input',()=>{clearTimeout(sugT);const q=$('start').v
 $('start').addEventListener('keydown',e=>{if($('startList').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugIx=(sugIx+(e.key==='ArrowDown'?1:-1)+sugItems.length)%sugItems.length;paintSug()}else if(e.key==='Enter'&&sugIx>=0){e.preventDefault();pickSug(sugIx)}else if(e.key==='Escape')hideSug()});
 document.addEventListener('click',e=>{if(!e.target.closest('.sug'))hideSug()});
 function hideSug(){$('startList').hidden=true;$('start').setAttribute('aria-expanded','false');sugIx=-1}
-async function suggest(q){sugAc?.abort();sugAc=new AbortController();const bias=start||stay;let items=[];
- try{if(MAPY){const j=await getJSON(`https://api.mapy.com/v1/suggest?query=${encodeURIComponent(q)}&lang=cs&limit=6${bias?`&preferNear=${bias.lng},${bias.lat}`:''}&apikey=${encodeURIComponent(MAPY)}`,{signal:sugAc.signal},6000);items=(j.items||[]).map(i=>({label:i.name,sub:i.location||i.label||'',lat:i.position.lat,lng:i.position.lon}))}}catch(e){}
- if(!items.length){try{const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6${bias?`&lat=${bias.lat}&lon=${bias.lng}`:''}`,{signal:sugAc.signal},6000);items=(j.features||[]).map(f=>{const p=f.properties||{};return{label:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'',sub:[p.city||p.town||p.village,p.state,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}).filter(i=>i.label)}catch(e){}}
+async function geocodeQ(q,signal){const bias=start||stay;let items=[];
+ if(MAPY){try{const j=await getJSON(`https://api.mapy.com/v1/suggest?query=${encodeURIComponent(q)}&lang=cs&limit=6${bias?`&preferNear=${bias.lng},${bias.lat}`:''}&apikey=${encodeURIComponent(MAPY)}`,{signal},6000);items=(j.items||[]).map(i=>({label:i.name,sub:i.location||i.label||'',lat:i.position.lat,lng:i.position.lon}))}catch(e){if(e.name==='AbortError')throw e}}
+ if(!items.length&&GKEY){try{const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',signal,headers:{'Content-Type':'application/json','X-Goog-Api-Key':GKEY,'X-Goog-FieldMask':'places.displayName,places.formattedAddress,places.location'},body:JSON.stringify({textQuery:q,languageCode:'cs',maxResultCount:6,...(bias?{locationBias:{circle:{center:{latitude:bias.lat,longitude:bias.lng},radius:50000}}}:{})})});if(r.ok){const j=await r.json();items=(j.places||[]).map(p=>({label:p.displayName?.text||'',sub:p.formattedAddress||'',lat:p.location.latitude,lng:p.location.longitude})).filter(i=>i.label)}}catch(e){if(e.name==='AbortError')throw e}}
+ if(!items.length){try{const j=await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6${bias?`&lat=${bias.lat}&lon=${bias.lng}`:''}`,{signal},5000);items=(j.features||[]).map(f=>{const p=f.properties||{};return{label:p.name||[p.street,p.housenumber].filter(Boolean).join(' ')||p.city||'',sub:[p.city||p.town||p.village,p.state,p.country].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]}}).filter(i=>i.label)}catch(e){if(e.name==='AbortError')throw e}}
+ return items}
+async function suggest(q){sugAc?.abort();sugAc=new AbortController();let items=[];try{items=await geocodeQ(q,sugAc.signal)}catch(e){return}
  sugItems=items;sugIx=-1;if(!items.length){hideSug();return}paintSug();$('startList').hidden=false;$('start').setAttribute('aria-expanded','true')}
 function paintSug(){$('startList').innerHTML=sugItems.map((s,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="${i===sugIx}">${esc(s.label)}<small>${esc(s.sub)}</small></li>`).join('');$('startList').querySelectorAll('li').forEach(li=>li.onclick=()=>pickSug(+li.dataset.i))}
 function pickSug(i){const s=sugItems[i];hideSug();if(s)setStart({lat:s.lat,lng:s.lng,label:s.label})}
@@ -355,7 +359,10 @@ async function pool(arr,n,fn){const r=[];let i=0;await Promise.all(Array.from({l
 function along(coords,pts,maxKm){const S=sampleRoute(coords,Math.min(500,Math.max(60,Math.round(cum(coords).slice(-1)[0]*25))));
  return pts.map(p=>{let best=1e9,km=0;for(const s of S){const d=hav(p,s);if(d<best){best=d;km=s.km}}return{...p,off:best,km}}).filter(p=>p.off<=maxKm).sort((a,b)=>a.km-b.km)}
 
-async function plan(e){e?.preventDefault();if(!start){setStatus('Nejdřív vyberte, odkud vyrážíte.',true);$('start').focus();return}
+function startText(){return start?(start.stay?`${start.label} (ubytování)`:start.label):''}
+async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
+ if(typed&&typed!==startText()){hideSug();setStatus('Hledáme místo startu…');let it=[];try{it=await geocodeQ(typed)}catch(err){}if(!it.length){setStatus('Místo startu jsme nenašli. Zkuste ho napsat jinak, nebo klepněte do mapy.',true);return}setStart({lat:it[0].lat,lng:it[0].lng,label:it[0].label})}
+ if(!start){setStatus('Nejdřív vyberte, odkud vyrážíte.',true);$('start').focus();return}
  const o=opts();saveOpts();$('goBtn').disabled=true;$('load').hidden=false;setStatus('Hledáme zajímavá místa v okolí…');props=[];active=-1;$('props').innerHTML='';$('det').hidden=true;lay.clearLayers();
  try{let hl=[];try{hl=await fetchHighlights(start,Math.min(o.km*0.45,25))}catch(err){setStatus('Mapa zajímavostí (OpenStreetMap) je přetížená, navrhneme trasy bez nich…')}
   const cands=candidates(start,hl,o);if(!cands.length)throw new Error('nocand');
