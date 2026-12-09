@@ -1,0 +1,121 @@
+/* Výletníček – vizuální styl „turistická mapa a rozcestník“
+   Barvy: mapový podklad (šalvějová), lesní tuš, značkářská červená, modrá, žlutá, vrstevnicová hnědá
+   Písmo: Barlow Semi Condensed (nadpisy, ovládání – jako cedule na rozcestníku) + Barlow (text) */
+:root{
+ --bg:light-dark(#EEF2EC,#111915);--ink:light-dark(#1D2B24,#E6EDE7);--mut:light-dark(#55645B,#A4B3A9);
+ --line:light-dark(#C9D4C6,#2A3A31);--panel:light-dark(#E2EADF,#18231D);--card:light-dark(#FFFFFF,#16201B);
+ --deep:#234236;--sun:#E8B400;--acc:#D2232A;--sea:#1F5FA8;--terra:#D2232A;--good:#1E8C4A;
+ --contour:#8f6f4c;--plate:light-dark(#FFFFFF,#1B2721);--map:light-dark(#DCE6D5,#16211B);
+ --head:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+}
+body{font-family:Barlow,system-ui,sans-serif;font-size:16.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.tab,.go,.ghost,.fs,.prop h3,.day .d,.fbrand b{font-family:var(--head)}
+h1,h2{font-weight:700;letter-spacing:-.005em}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05}
+h3{font-weight:600}
+:focus-visible{outline:3px solid var(--sea)!important;outline-offset:2px}
+
+/* záhlaví – mapový list s vrstevnicemi */
+.top{background:var(--map) url(topo.svg?v=1) right center/auto 135% no-repeat;color:var(--ink);padding-bottom:0;border-bottom:1px solid var(--line);position:relative}
+@media (prefers-color-scheme:dark){.top{background-blend-mode:soft-light}}
+.top .sign{display:none}
+.top h1{font-size:clamp(42px,6.4vw,68px);font-weight:700;color:var(--ink);gap:14px;letter-spacing:-.01em;margin-top:6px}
+.top h1 svg{width:clamp(36px,5vw,52px)}
+.top p{color:var(--ink);opacity:.86;max-width:58ch;font-size:17px}
+.top p b{font-weight:600}
+/* záložky jako směrovky na rozcestníku */
+.tabs{gap:10px;margin-top:28px;padding-bottom:16px}
+.tab,a.tab{background:color-mix(in srgb,var(--plate) 55%,transparent);color:var(--ink);border:0;border-radius:3px 0 0 3px;
+ clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);padding:10px 34px 10px 16px;min-height:46px;
+ font-weight:600;font-size:17px;letter-spacing:.01em;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.tab:hover{background:var(--plate)}
+.tab[aria-selected=true],a.tab[aria-selected=true]{background:var(--plate);color:var(--ink);box-shadow:inset 6px 0 0 var(--acc)}
+
+/* postup – zastávky na trase */
+.flow{background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.flowin{gap:0;position:relative}
+.fs{font-weight:600;font-size:16px;border-radius:4px;padding:6px 18px 6px 4px;position:relative}
+.fs+.fs::before{content:"";position:absolute;left:-22px;top:50%;width:26px;border-top:2px dotted var(--mut)}
+.fs+.fs{margin-left:26px}
+.fs i{width:26px;height:26px;background:var(--card);border:2px solid var(--ink);font-size:13px;font-family:var(--head)}
+.fs.done i{background:var(--good);border-color:var(--good);color:#fff}
+.fs small{background:var(--acc);color:#fff;border-radius:3px;font-weight:600}
+
+/* formuláře */
+input[type=text],input[type=number],input[type=month],input[type=time],input[type=date],select,textarea{border-radius:6px!important;border-width:1.5px}
+.chip{border-radius:5px;border-width:1.5px}
+.chip:has(input:checked){background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.chip:has(input:checked) .dot{box-shadow:0 0 0 2px #fff}
+.chip:has(input:focus-visible){outline:3px solid var(--sea)}
+.range input,input[type=range]{accent-color:var(--acc)}
+
+/* tlačítka */
+.go{border-radius:6px;font-weight:600;font-size:19px;letter-spacing:.01em;background:var(--acc)}
+.go:hover{background:#B51C22}
+.ghost{border-radius:6px;border:1.5px solid var(--ink);font-weight:600;font-size:17px}
+.ghost:hover{border-color:var(--acc);color:var(--acc)}
+
+/* karty a panely – bez stínů, tenká linka */
+.card{border-radius:8px;border:1px solid var(--line)}
+.card.hl{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.card h3{font-size:21px;line-height:1.1}
+.mapbox,.planmap,.side,.exp,.loading,.hikebox,.evmore{border-radius:8px}
+.mapbox{background:var(--card);border:1px solid var(--line)}
+.map{border-radius:6px}
+.why{border-radius:0 6px 6px 0;background:var(--panel);border-left:3px solid var(--good)}
+.why b{color:var(--good)}
+.tag,.ownbadge,.wxi,.evtag,.wxb{border-radius:3px!important;font-family:var(--head);font-weight:600;letter-spacing:.02em}
+.wxi{background:var(--sun);color:#1D2B24}
+.star{border-radius:5px}
+.star[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.star:hover{border-color:var(--acc)}
+.hint{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--sun);border-radius:0 8px 8px 0}
+.links a,.links button{border-radius:5px}
+.fav{border-radius:5px}
+.steps li{border-radius:6px;border:1px solid var(--line)}
+.steps li::before{background:var(--deep);border-radius:50%;font-family:var(--head)}
+.meta{border-radius:6px}
+.empty{border-radius:8px}
+.dchip{border-radius:6px}
+.wd{border-radius:6px;border:1px solid var(--line)}
+.wd.in{outline:2px solid var(--acc)}
+.clim div{background:var(--deep);border-radius:6px}
+.day{border-radius:8px}
+.day .d{color:var(--acc);font-weight:700}
+.ddate{color:var(--deep)}
+@media (prefers-color-scheme:dark){.ddate{color:var(--sun)}}
+.fixd{border-radius:5px;background:var(--panel);border-left:3px solid var(--sun)}
+.stops .meal .p{background:var(--sun)}
+.clink{border-radius:5px}.clink:hover{outline:2px solid var(--acc)}
+.cdlg{border-radius:10px}
+.ev{border-radius:8px}
+.evd{border-radius:5px}.evd:hover{border-color:var(--acc)}
+.evd.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.evsec h3.evh{text-transform:none;letter-spacing:0;font-family:var(--head);font-size:21px;font-weight:600;color:var(--ink)}
+.devs span{background:var(--panel);border-radius:4px}
+.devs a{border-radius:4px}
+.toast{background:var(--deep);border-radius:6px}
+.prog i{background:var(--acc)}
+.home{background:var(--acc)}
+
+/* patička */
+.sitefoot{background:var(--deep);color:#C6D3CB}
+.fbrand b{font-size:26px;font-weight:700}
+
+/* turistika */
+.seg span{border-radius:5px!important;font-weight:600}
+.seg input:checked+span{background:var(--deep)!important;border-color:var(--deep)!important}
+.day[aria-pressed]{border-radius:6px}
+.day[aria-pressed=true]{box-shadow:0 0 0 2px var(--deep) inset}
+.day .best{border-radius:3px;background:var(--good)}
+.prop{border-radius:8px;border-width:1px}
+.prop[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 4px 0 var(--acc)}
+.det{border-radius:10px}
+.kpi div{border-radius:6px;background:var(--panel)}
+.kpi b{font-family:var(--head);font-size:26px}
+.food div{border-radius:6px;background:var(--panel)}
+.flinks a{color:var(--sea)}
+.d1{background:var(--good)}.d2{background:#C98A00}.d3{background:var(--acc)}
+#map,#detMap{border-radius:8px}
+.chipb{border-radius:5px}
+.inp{border-radius:6px}
