@@ -158,7 +158,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
      <label><input type="radio" name="diff" value="2"><span>Střední</span></label>
      <label><input type="radio" name="diff" value="3"><span>Náročná</span></label>
     </div>
-    <span class="small mut">Zvolená náročnost sama upraví délku trasy.</span>
+    
    </div>
    <label class="row" style="font-weight:600"><input type="checkbox" id="kids" style="width:22px;height:22px;accent-color:var(--acc)"> Jdou s námi děti</label>
    <button class="go" id="goBtn" type="submit">Navrhnout trasy</button>
@@ -196,7 +196,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="theme.css?v=4">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>document.write('<script src="config.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -493,9 +493,9 @@ function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden
  const kidsWarn=p.kids&&p.diff===3?'<p class="warn">Na děti je tahle trasa dost náročná. Zvažte kratší variantu.</p>':'';
  const wxTxt=b?`Doporučený start ${hhmm(b.h*60)}, návrat kolem ${hhmm(b.h*60+p.mins)}. Déšť nejvýš ${b.rain} %, nejvýš ${Math.round(b.hot)} °C${b.gust>45?`, nárazy větru až ${Math.round(b.gust)} km/h`:''}.`:'';
  el.innerHTML=`<p class="small mut" style="margin:0 0 6px">${esc(ACT[p.act].l[0].toUpperCase()+ACT[p.act].l.slice(1))} · ${p.shape==='outback'?'tam a zpět':'okruh'} · start ${esc(S0.label)}</p><h2>${esc(p.name)}</h2>
- <div class="kpi"><div><b>${fmtKm(p.km)} km</b><span>délka</span></div><div><b>${fmtH(p.mins)}</b><span>čistý čas ${p.act==='foot'?'chůze':'jízdy'}</span></div>${p.noEle?'<div><b>?</b><span>převýšení se nepodařilo zjistit</span></div>':`<div><b>↑ ${p.up} m</b><span>stoupání</span></div><div><b>↓ ${p.dn} m</b><span>klesání</span></div><div><b>${p.max} m</b><span>nejvyšší bod</span></div>`}<div><b class="tag d${p.diff}" style="font-size:15px">${DIFF[p.diff]}</b><span>náročnost</span></div></div>
+ <p class="kpi">${fmtKm(p.km)} km<span class="ks">${fmtH(p.mins)} ${p.act==='foot'?'chůze':'jízdy'}</span>${p.noEle?'<span class="ks">převýšení neznámé</span>':`<span class="ks">↑ ${p.up} m ↓ ${p.dn} m</span><span class="ks">nejvýš ${p.max} m</span>`}<span class="ks"><span class="tag d${p.diff}">${DIFF[p.diff]}</span></span></p>
  ${wxTxt?`<p class="hint"><b>Počasí:</b> ${esc(wxTxt)} ${wx&&wxSel!=null?`(${esc(dayName(wx.daily.time[wxSel]))})`:''}</p>`:''}${kidsWarn}
- <h3 style="margin-top:18px">Mapa trasy</h3><div id="detMap" class="detmap" role="region" aria-label="Mapa trasy výletu"></div><p class="small mut">Šipky ukazují směr chůze. Číslované body odpovídají rozpisu po trase.</p>
+ <h3 style="margin-top:18px">Mapa trasy</h3><div id="detMap" class="detmap" role="region" aria-label="Mapa trasy výletu"></div><p class="small mut">Šipky ukazují směr, čísla odpovídají rozpisu níže.</p>
  <h3 style="margin-top:18px">Výškový profil</h3>${p.noEle?'<p class="mut">Výšková data se teď nepodařilo načíst. Zkuste návrh za chvíli zopakovat.</p>':`<div class="profbox">${profileSVG(p)}</div>`}<p class="small mut">Přejeďte prstem nebo myší po profilu a místo se ukáže na mapě. K času připočtěte přestávky.</p>
  <div class="cols"><div><h3>Po trase</h3><ol class="itin">${(()=>{let no=0;return steps.map(s=>({...s,no:(s.b==='Start'||s.b==='Cíl u auta')?'':String(++no)}))})().map(s=>`<li><span class="km">km ${fmtKm(s.km)}<small>${clock(s.km)} · ${eleAt(s.km)} m</small></span><span class="ln"><i style="background:${s.c}"></i></span><span class="tx"><b>${s.no?s.no+'. ':''}${esc(s.b)}</b><span>${esc(s.s)}</span></span></li>`).join('')}</ol></div>
  <div><h3>Občerstvení a voda</h3>${p.food==null?'<p class="mut">Seznam občerstvení se teď nepodařilo načíst.</p>':food.length?`${p.rated?`<p class="small mut">Vybíráme jen podniky s hodnocením Google aspoň 4,2 a dost recenzemi${p.foodSkip?`, ${p.foodSkip} slabších jsme vynechali`:''}. Pořadí je podle trasy.</p>`:'<p class="small mut">Hodnocení teď není k dispozici, podniky jsou z OpenStreetMap.</p>'}<div class="food">${food.map(f=>{const m=arr(f.km);const op=openAt(f.periods,dayIso,m);return`<div><b>${esc(f.name||f.kind)}</b>${esc(f.kind)} · km ${fmtKm(f.km)}${f.rating?` · ★ ${String(f.rating).replace('.',',')} (${f.ratingN.toLocaleString('cs-CZ')})`:''}${PRICE[f.price]?` · ${PRICE[f.price]}`:''}${f.off>0.12?` · ${Math.round(f.off*1000)} m od trasy`:''}${op===true?`<br><span style="color:var(--good);font-weight:700">Když tam budete (${hhmm(m)}), má otevřeno</span>`:op===false?`<br><span class="warn">Když tam budete (${hhmm(m)}), má podle Google zavřeno</span>`:f.hours?`<br><span class="mut">Otevřeno: ${esc(f.hours)}</span>`:''}${foodLinks(f)}</div>`}).join('')}</div>`:`<p class="hint">${p.foodN?'Po cestě jsou jen slabě hodnocené podniky. ':''}Vezměte si svačinu a pití s sebou.</p>`}

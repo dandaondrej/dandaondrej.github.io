@@ -136,7 +136,7 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 .fs small::before{content:"("}.fs small::after{content:")"}
 
 /* tip pruh a kroky v plánu pryč */
-.hint{display:none!important}
+#hint{display:none!important}
 .planlead{margin:6px 0 8px;max-width:60ch}
 
 /* výsledky: řádky jako v průvodci, foto vlevo */
@@ -151,7 +151,7 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 .num{width:auto;height:auto;background:none!important;color:var(--c);border-radius:0;font-family:var(--head);font-size:22px;font-weight:700;display:inline}
 .card h3{font-size:24px}
 .where{margin-top:0;font-size:15px}
-.tag{background:none!important;color:var(--c);padding:0;font-size:15px;font-weight:700;font-family:Barlow,system-ui,sans-serif;letter-spacing:0;margin-right:2px}
+.where .tag{background:none!important;color:var(--c);padding:0;font-size:15px;font-weight:700;font-family:Barlow,system-ui,sans-serif;letter-spacing:0;margin-right:2px}
 .meta{display:flex;flex-wrap:wrap;gap:2px 18px;background:none;padding:0;font-size:15px}
 .meta div{display:flex;gap:6px;align-items:baseline}
 .meta dt{font-size:14px}.meta dd{font-weight:600}
@@ -189,3 +189,39 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 
 /* plán: vybrané výlety jako text, ne pilulky */
 .fav{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0}
+/* plán pobytu: deník, ne dlaždice */
+.clim{display:block;margin:20px 0 0;font-size:17px;max-width:68ch}
+.clim b{font-weight:600}
+.wd{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:4px 12px}
+.wd.in{outline:0;border-left:3px solid var(--acc)}
+.days{gap:0;border-top:2px solid var(--ink)}
+.day{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 0 18px 4px}
+.day.sel{box-shadow:inset 4px 0 0 var(--acc);padding-left:16px}
+.day.off{border:0;border-bottom:1px dashed var(--line)}
+.day .d{font-family:var(--head);font-size:30px}
+.day h3{font-size:22px}
+.wxb{background:none!important;padding:0;font-family:Barlow,system-ui,sans-serif;font-size:14px;letter-spacing:0;margin:2px 0 4px}
+.wxb.good{color:var(--good)}.wxb.ok{color:#8a6100}.wxb.poor{color:var(--acc)}
+.devs{flex-direction:column;gap:2px}
+.devs span,.devs a{background:none!important;padding:0!important;font-size:14px}
+.devs a{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
+.fixd{background:none;border-left:3px solid var(--sun);border-radius:0;padding:4px 12px}
+#fixList>*{background:none;border:0;border-left:3px solid var(--sun);border-radius:0;box-shadow:none}
+.planmap{border:0;background:none}
+a{color:var(--sea)}
+/* turistika: údaje trasy jako text na směrovce */
+.kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:10px 0 14px;font-family:var(--head);font-size:30px;font-weight:700;line-height:1.2}
+.kpi .ks{font-size:20px;font-weight:600;color:var(--ink)}
+.kpi .ks::before{content:"";display:inline-block;width:1px;height:.9em;background:var(--line);margin:0 14px;vertical-align:-2px}
+.kpi .tag{font-size:16px;vertical-align:2px}
+.det .hint{display:block;background:none;border:0;border-left:3px solid var(--sea);border-radius:0;padding:2px 12px}
+.prop{background:none;border:0;border-top:4px solid var(--line);border-radius:0;padding:12px 2px 6px;text-align:left}
+.prop[aria-pressed=true]{border-top-color:var(--acc);box-shadow:none;background:none}
+.prop:hover{border-top-color:var(--ink)}
+.food div{background:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0}
+.det{background:none;border:0;padding:0;margin-top:26px;border-top:2px solid var(--ink);padding-top:18px}
+.tag.d1,.tag.d2,.tag.d3{background:none!important;padding:0;font-family:var(--head);font-weight:700;font-size:16px;letter-spacing:0}
+.tag.d1{color:var(--good)}.tag.d2{color:#A86F00}.tag.d3{color:var(--acc)}
+.tag.d1::before,.tag.d2::before,.tag.d3::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:currentColor;vertical-align:0}
+.tag.d2::before{transform:rotate(45deg) scale(.9)}
+.tag.d3::before{clip-path:polygon(50% 0,100% 100%,0 100%)}

@@ -401,7 +401,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
  <p>Chcete si současný výběr nejdřív uložit do konceptů jako „<b id="clearName"></b>“?</p>
  <div class="cdbtn"><button type="button" class="go" data-act="save">Uložit a vymazat</button><button type="button" class="ghost" data-act="drop">Vymazat bez uložení</button><button type="button" class="linkbtn" data-act="cancel">Zrušit</button></div>
 </dialog>
-<link rel="stylesheet" href="theme.css?v=3">
+<link rel="stylesheet" href="theme.css?v=4">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>document.write('<script src="config.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -1013,7 +1013,7 @@ async function loadWeather(){if(!addr){return}setTimeout(()=>loadEvents(),0);con
    try{const a=await getJSON(`${API.archive}?latitude=${addr.lat}&longitude=${addr.lng}&start_date=${y(dates[0])}&end_date=${y(dates[dates.length-1])}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,daylight_duration&timezone=auto`);
     const D=a.daily||{};const n=(D.time||[]).length;
     if(n){const avg=k=>Math.round(D[k].filter(Number.isFinite).reduce((s,x)=>s+x,0)/Math.max(1,D[k].filter(Number.isFinite).length));const rainy=D.precipitation_sum.filter(x=>x>=1).length;const windy=D.wind_gusts_10m_max.filter(x=>x>=60).length;const dl=avg('daylight_duration');
-     clim={day_temp:`${avg('temperature_2m_max')} °C`,night_temp:`${avg('temperature_2m_min')} °C`,rain_days:`${rainy} z ${n}`,wind:windy?`${windy}× silný vítr`:'klidné',daylight:`${Math.floor(dl/3600)} h ${Math.round(dl%3600/60)} min`,note:`Podle počasí ve stejném termínu loni. Pro dny v dosahu předpovědi (16 dní) se používá aktuální předpověď.`};
+     clim={day_temp:`${avg('temperature_2m_max')} °C`,night_temp:`${avg('temperature_2m_min')} °C`,rain_days:`${rainy} z ${n}`,wind:windy?`${windy}× silný vítr`:'klidné',daylight:`${Math.floor(dl/3600)} h ${Math.round(dl%3600/60)} min`,note:`Podle loňského počasí ve stejném termínu, na nejbližších 16 dní podle předpovědi.`};
      D.time.forEach((t,i)=>{const real=dates[i];if(real&&!days[real])days[real]={date:real,code:D.weather_code[i],tmax:Math.round(D.temperature_2m_max[i]),tmin:Math.round(D.temperature_2m_min[i]),ps:D.precipitation_sum[i],gust:Math.round(D.wind_gusts_10m_max[i]??0),src:'loni'}})}}catch(e){}}
   weather={at:new Date().toLocaleString('cs-CZ'),days,clim,missing:missing.length};store.set('weather',weather);renderWeather()}
  catch(e){$('wxInfo').textContent='Počasí se teď nepodařilo načíst.'}}
@@ -1100,7 +1100,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
    const back=route?.legs[seq.length]||carGuess(seq[seq.length-1]||addr,addr);
    d.total_km=Math.round(route?route.legs.reduce((s,l)=>s+l.km,0):d.stops.reduce((s,x)=>s+x.leg_km,0)+back.km);d.total_min=Math.round(route?route.legs.reduce((s,l)=>s+l.min,0):d.stops.reduce((s,x)=>s+x.leg_min,0)+back.min);d.home=hhmm(t+back.min);d.geom=route?.geom||null;
    d.title=d.items.map(x=>x.name).join(' + ')||d.fix.map(x=>x.text).join(', ');
-   const outdoor=d.items.some(x=>!x.indoor);d.fit_why=W?(outdoor?(f.fit==='good'?`${lab} – ideální na venkovní program.`:`${lab} – venku to půjde, ale berte s sebou bundu nebo deštník.`):`${lab} – proto program pod střechou.`):'Počasí pro tento den zatím neznáme.';
+   const outdoor=d.items.some(x=>!x.indoor);d.fit_why=W?(outdoor?(f.fit==='good'?`${lab}.`:`${lab}, vezměte bundu nebo deštník.`):`${lab}, proto program pod střechou.`):'Počasí pro tento den zatím neznáme.';
    if(outdoor&&f.fit==='poor')d.fit_why=`${lab} – jediný volný den pro tento výlet. Zvažte přesun nebo náhradu níže.`;
    d.plan=`Odjezd ${hhmm((hike||hot?8*60+30:9*60+30))}, návrat kolem ${d.home}.${hot?' Kvůli horku začínáme brzy.':''}`;
    if(outdoor){const alt=acts.filter(a=>a.indoor&&!days.some(x=>x.items.includes(a))).sort((a,b)=>hav(ord[0],a)-hav(ord[0],b))[0]||ind.filter(a=>!d.items.includes(a)).sort((a,b)=>hav(ord[0],a)-hav(ord[0],b))[0];d.rain=alt?`${alt.name} (${czKind(alt.kind)||CAT[alt.category]?.l||''})`:''}}
@@ -1111,7 +1111,7 @@ $('planBtn').onclick=async()=>{const ps=$('planStatus');ps.classList.remove('err
  catch(e){ps.textContent='Plán se nepodařilo sestavit.';ps.classList.add('err')}
  finally{$('planBtn').disabled=false;ldStop('planLoading')}};
 
-function renderClimate(){const c=planClimate;$('climate').innerHTML=c?`<dl class="clim">${[['Den',c.day_temp],['Noc',c.night_temp],['Deštivé dny',c.rain_days],['Vítr',c.wind],['Délka dne',c.daylight]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>${c.note?`<p class="climnote small mut">${esc(c.note)}</p>`:''}`:''}
+function renderClimate(){const c=planClimate;$('climate').innerHTML=c?`<p class="clim">Přes den kolem <b>${esc(c.day_temp)}</b>, v noci <b>${esc(c.night_temp)}</b>. Deštivých dnů <b>${esc(c.rain_days)}</b>, vítr ${esc(c.wind)}, světlo ${esc(c.daylight)}.</p>${c.note?`<p class="climnote small mut">${esc(c.note)}</p>`:''}`:''}
 let selDay=null;
 function renderPlan(){$('planWrap').hidden=!planDays.length;try{flowState()}catch(e){}
  $('dayList').innerHTML=planDays.map(x=>{const gm=x.stops?.length?(addr?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${addr.lat},${addr.lng}&waypoints=${x.stops.map(s=>`${s.lat},${s.lng}`).join('%7C')}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&destination=${x.stops[x.stops.length-1].lat},${x.stops[x.stops.length-1].lng}${x.stops.length>1?'&waypoints='+x.stops.slice(0,-1).map(s=>`${s.lat},${s.lng}`).join('%7C'):''}&travelmode=driving`):'';
