@@ -119,3 +119,6 @@ input[type=text],input[type=number],input[type=month],input[type=time],input[typ
 #map,#detMap{border-radius:8px}
 .chipb{border-radius:5px}
 .inp{border-radius:6px}
+.flowin{scrollbar-width:none}.flowin::-webkit-scrollbar{display:none}
+.top p{text-shadow:0 0 6px var(--map),0 0 2px var(--map)}
+@media (max-width:640px){.top{background-size:auto 110%;background-position:60% center}.top p{font-size:15.5px}}
