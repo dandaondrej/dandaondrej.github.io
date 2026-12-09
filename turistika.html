@@ -247,6 +247,7 @@ map.on('click',e=>{if(props.length&&active>=0)return;setStart({lat:e.latlng.lat,
 // ---------- start / našeptávač ----------
 function setStart(p){start=p;store.set('tk-start',p);$('start').value=p.stay?`${p.label} (ubytování)`:p.label;$('startInfo').textContent='';drawStart();map.setView([p.lat,p.lng],Math.max(map.getZoom(),13));loadWeather();findParking()}
 if(start)$('start').value=start.stay?`${start.label} (ubytování)`:start.label;
+$('start').addEventListener('focus',()=>$('start').select());
 $('useStay').onclick=()=>{if(!stay){$('startInfo').textContent='Ubytování zatím nemáte zadané v hlavní části Výletníčku.';return}setStart({lat:stay.lat,lng:stay.lng,label:stay.label||'Ubytování',stay:true})};
 let sugT,sugAc,sugItems=[],sugIx=-1;
 $('start').addEventListener('input',()=>{clearTimeout(sugT);const q=$('start').value.trim();if(q.length<3){hideSug();return}sugT=setTimeout(()=>suggest(q),280)});
@@ -446,7 +447,7 @@ function toPlan(p){const own=store.get('own',[]);const key='own/tk-'+p.name+'-'+
  store.set('own',own);toast('Přidáno do plánu pobytu. Najdete ji ve Výletníčku mezi vlastními tipy.')}
 
 // ---------- start ----------
-if(saved&&saved.props?.length&&saved.start&&start&&hav(saved.start,start)<0.05){props=saved.props;renderProps();pick(0);$('propIntro').textContent='Poslední návrhy. Pro nové klikněte na Navrhnout trasy.'}
+if(saved&&saved.props?.length&&saved.start&&start&&hav(saved.start,start)<0.05){props=saved.props.map(p=>p.foodN==null&&p.food?{...p,foodN:p.food.filter(f=>!f.water).length,food:pickFood(p.food)}:p);renderProps();pick(0);$('propIntro').textContent='Poslední návrhy. Pro nové klikněte na Navrhnout trasy.'}
 if(start){loadWeather();if(!start.stay)findParking()}else $('startInfo').textContent='Zadejte místo startu, nebo klepněte do mapy.';
 
 </script>
