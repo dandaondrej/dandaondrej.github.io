@@ -5,4 +5,4 @@ window.GMAPS_KEY = 'AIzaSyCZYS7FkfGlQwKgFLyKrxwZ4IEqKV8_pv4';
 
 // Klíč Mapy.com (turistická mapa a plánování tras v části Pěší turistika).
 // Získáte ho zdarma na developer.mapy.com, vložte mezi uvozovky.
-window.MAPY_KEY = '';
+window.MAPY_KEY = 'HnZX70zMBZtFJ6YPzBoLk24vkBOdzQP7nVGGVL6xmC8';
