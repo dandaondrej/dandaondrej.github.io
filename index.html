@@ -43,7 +43,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <header class="band top">
  <div class="wrap">
   <h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="4" fill="#fff"/><rect x="1" y="12.5" width="34" height="11" fill="#D2232A"/><rect x="1" y="1" width="34" height="34" rx="4" fill="none" stroke="#1D2B24" stroke-width="2"/></svg>Výletníček</h1>
-  <p><b>Kam vyrazit z místa, kde bydlíte.</b> Zadejte adresu ubytování a co vás baví. Najdeme výlety, restaurace i vyhlídky s hodnocením, spočítáme cestu autem a podle počasí rozplánujeme celý pobyt.</p>
+  <p>Výlety, restaurace a vyhlídky v okolí vašeho ubytování, s cestou autem a rozvrhem podle počasí.</p>
   <div class="tabs" role="tablist">
    <button class="tab" role="tab" id="tabTrips" aria-selected="true">Výlety a zážitky</button>
    <button class="tab" role="tab" id="tabHike" aria-selected="false">Pěší turistika a kolo</button>
@@ -118,9 +118,9 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 <div class="netb" id="netBanner" hidden><div class="wrap"><b>Tady se aplikace nemůže připojit k mapám, adresám ani počasí.</b> Takhle to vypadá třeba uvnitř claude.ai, kde stránky nesmí na internet. Stáhněte si aplikaci a otevřete ji v prohlížeči. Pak funguje všechno včetně fotek. <button class="go" id="selfDl" type="button">Stáhnout aplikaci</button></div></div>
 <nav class="flow" aria-label="Postup">
  <div class="wrap flowin">
-  <a href="#hledat" class="fs" data-step="1"><i>1</i><span>Kde a co hledáte</span></a>
-  <a href="#akce" class="fs" data-step="2"><i>2</i><span>Co se děje</span></a>
-  <a href="#results" class="fs" data-step="3"><i>3</i><span>Vyberte výlety<small id="navFav"></small></span></a>
+  <a href="#hledat" class="fs" data-step="1"><i>1</i><span>Hledání</span></a>
+  <a href="#akce" class="fs" data-step="2"><i>2</i><span>Akce</span></a>
+  <a href="#results" class="fs" data-step="3"><i>3</i><span>Výlety<small id="navFav"></small></span></a>
   <a href="#plan" class="fs" data-step="4"><i>4</i><span>Plán pobytu</span></a>
  </div>
 </nav>
@@ -164,7 +164,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
     <select id="count"><option>8</option><option selected>12</option><option>20</option></select>
    </label>
    <div class="gorow"><button class="go" id="go" type="submit">Najít výlety</button><button class="ghost" id="clearBtn" type="button">Vymazat hledání</button></div>
-   <div class="concepts"><button type="button" class="linkbtn" id="saveConcept">Uložit jako koncept</button><span class="mut small">Uložený koncept si kdykoli znovu otevřete.</span></div>
+   <div class="concepts"><button type="button" class="linkbtn" id="saveConcept">Uložit jako koncept</button></div>
    <div id="conceptBox" class="cbox" hidden><b>Moje koncepty</b><ul id="conceptList"></ul></div>
   </form>
 
@@ -235,8 +235,8 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 </style>
 <section class="band akce" id="akce">
  <div class="wrap">
-  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Než si vyberete výlety: ohňostroje, průvody, slavnosti, svátky a trhy v okolí přesně ve vašem termínu. Klepnutím na datum akci vložíte do svého programu a plán pobytu s ní počítá.</p></div><div class="akbtns"><button type="button" class="go" id="aiFind">Najít místní akce</button><button type="button" class="ghost" id="evReload">Načíst znovu</button></div></div>
-  <p class="small mut" id="aiStatus" aria-live="polite">Tlačítkem „Najít místní akce“ prohledáme místní kalendáře, weby obcí a informačních center: ohňostroje, průvody, koncerty a slavnosti přesně ve vašem termínu.</p>
+  <div class="akhead"><div><h2>Co se děje během pobytu</h2><p class="mut">Klepnutím na datum přidáte akci do programu.</p></div><div class="akbtns"><button type="button" class="go" id="aiFind">Najít místní akce</button><button type="button" class="ghost" id="evReload">Načíst znovu</button></div></div>
+  <p class="small mut" id="aiStatus" aria-live="polite"></p>
   <div id="evList"></div>
   <p class="evsearch small" id="evSearch" hidden></p>
  </div>
@@ -258,13 +258,13 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
   </div>
   <div class="loading" id="loading" hidden role="status" aria-live="polite">
    <svg class="ld-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><g class="ld-needle"><path d="M32 10l6 22h-12z" fill="#B45A3C"/><path d="M32 54l-6-22h12z" fill="currentColor" opacity=".55"/></g><circle cx="32" cy="32" r="3.5" fill="currentColor"/></svg>
-   <div><b id="ldText">Prosíme o chvilku strpení, hledáme pro vás to nejlepší z okolí…</b><p id="ldSub">Procházíme mapy, průvodce a fotky. Obvykle to trvá jen pár desítek vteřin.</p></div>
+   <div><b id="ldText">Hledám místa v okolí…</b><p id="ldSub">Obvykle do půl minuty.</p></div>
   </div>
   <div class="grid" id="grid"><div class="empty">Zadejte adresu ubytování a klikněte na Najít výlety.</div></div>
   <div class="more"><button class="ghost" id="moreBtn" hidden>Ukázat další</button></div>
 
   <details class="side" id="ownBox">
-   <summary><b>Chybí vám tu něco?</b> Přidejte vlastní tip – objeví se mezi výsledky, na mapě i v plánu.</summary>
+   <summary>Přidat vlastní tip</summary>
    <div class="sidein">
    <div>
     <h3>Vlastní tipy</h3>
@@ -338,11 +338,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
 <section class="band plan" id="plan">
  <div class="wrap">
   <h2>Plán pobytu</h2>
-  <ol class="steps">
-   <li><b>Vyberte výlety</b>U výletů, které chcete zažít, klikněte na „Do plánu“ (hvězdička).</li>
-   <li><b>Zkontrolujte dny</b>Vypněte dny, kdy nic plánovat nechcete, a doplňte vlastní program nebo akce z „Co se děje“.</li>
-   <li><b>Klikněte na Rozplánovat</b>Výlety rozdělíme podle počasí, spočítáme trasy a přidáme oběd.</li>
-  </ol>
+  <p class="mut planlead">Vybrané výlety rozdělíme do dnů podle počasí. Dny, kdy nic nechcete, vypněte.</p>
   <h3 class="sub" style="margin-top:14px">Vybrané výlety</h3>
   <div class="favs" id="favs"></div>
 
@@ -405,7 +401,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
  <p>Chcete si současný výběr nejdřív uložit do konceptů jako „<b id="clearName"></b>“?</p>
  <div class="cdbtn"><button type="button" class="go" data-act="save">Uložit a vymazat</button><button type="button" class="ghost" data-act="drop">Vymazat bez uložení</button><button type="button" class="linkbtn" data-act="cancel">Zrušit</button></div>
 </dialog>
-<link rel="stylesheet" href="theme.css?v=2">
+<link rel="stylesheet" href="theme.css?v=3">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>document.write('<script src="config.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -575,19 +571,19 @@ function card({it,id,n,own:isOwn}){const c=CAT[it.category]||{l:'Tip',c:'#888'};
  const gm=addr&&Number.isFinite(it.lat)?`https://www.google.com/maps/dir/?api=1&origin=${addr.lat},${addr.lng}&destination=${it.lat},${it.lng}&travelmode=driving`:`https://www.google.com/maps/search/?api=1&query=${q}`;
  const mz=Number.isFinite(it.lat)?`https://mapy.cz/turisticka?x=${it.lng}&y=${it.lat}&z=15&source=coor&id=${it.lng}%2C${it.lat}`:`https://mapy.cz/turisticka?q=${q}`;
  const h=it.hike;const meta=[];const dsc=czDesc(it);const kd=czKind(it.kind);const why=isOwn?'':whyPick(it);
- if(it.rating)meta.push(['Hodnocení Google',`★ ${it.rating.toFixed(1).replace('.',',')} (${it.ratingN.toLocaleString('cs-CZ')} hodnocení)`]);if(it.price)meta.push(['Cena',it.price]);if(kd&&dsc)meta.push(['Co to je',kd]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.category==='gastro')meta.push(['Michelin',it.michelin?`${'★'.repeat(it.michelin)} ${it.michelin===1?'1 hvězda':it.michelin+' hvězdy'}`:'bez hvězdy (podle dostupných dat)']);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
+ if(it.rating)meta.push(['Google',`★ ${it.rating.toFixed(1).replace('.',',')} · ${it.ratingN.toLocaleString('cs-CZ')} hodnocení`]);if(it.price)meta.push(['Cena',it.price]);if(kd&&dsc)meta.push(['Co to je',kd]);if(it.cuisine)meta.push(['Kuchyně',it.cuisine]);if(it.michelin)meta.push(['Michelin',`${'★'.repeat(it.michelin)} ${it.michelin===1?'1 hvězda':it.michelin+' hvězdy'}`]);if(it.hours)meta.push(['Otevřeno',it.hours]);if(it.fee)meta.push(['Vstup',it.fee]);if(it.ele)meta.push(['Nadm. výška',it.ele+' m']);if(it.duration)meta.push(['Na místě',it.duration]);if(it.wheel)meta.push(['Bezbariérové',it.wheel]);
  if(h){meta.push(['Délka',h.km+' km'],['Výškový rozdíl',h.range!=null?h.range+' m':'neznámý'],['Čas chůze',h.time],['Náročnost',['','lehká','střední','náročná'][h.diff]],['Typ',h.loop?'okruh':'tam a zpět / přejezd'],['Značení',h.mark||'–'])}
  return `<article class="card" data-id="${id}">
   ${it.michelin?`<span class="mich">Michelin ${'★'.repeat(it.michelin)}</span>`:''}${safeUrl(it.img)?`<span class="photo" style="background-image:url('${esc(safeUrl(it.img))}')" role="img" aria-label="Fotografie: ${esc(it.name)}"></span>`:`<span class="photo nophoto" style="--c:${c.c}"><span>${esc(it.kind||c.l)}</span></span>`}
   ${(it.gallery||[]).filter(g=>g.src!==it.img).length?`<div class="gal">${(it.gallery||[]).filter(g=>g.src!==it.img).slice(0,3).map(g=>`<button type="button" data-pic="${esc(safeUrl(g.src))}" style="background-image:url('${esc(safeUrl(g.src))}')" aria-label="Zobrazit další fotku"></button>`).join('')}<a class="src" href="${esc(safeUrl((it.gallery||[])[0]?.page))}" target="_blank" rel="noopener">Foto: Wikimedia Commons</a></div>`:''}
   <div class="cb">
-  <div class="chead"><span class="num" style="background:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}">${starSvg}${isFav(it)?'V plánu':'Do plánu'}</button></div>
-  <div class="where">${isOwn?'<span class="ownbadge">Vlastní tip</span>':''}<span class="tag" style="background:${c.c}">${esc(c.l)}</span> ${esc(it.place||'')}${dirTxt(it)?' · na '+dirTxt(it):''}${car?` · <b>autem ${car.est?'cca ':''}${car.km} km · ${fmtMin(car.min)}</b>`:''}</div>
+  <div class="chead"><span class="num" style="--c:${c.c}">${esc(n)}</span><h3>${esc(it.name)}</h3><button class="star" data-fav="${id}" aria-pressed="${isFav(it)}">${starSvg}${isFav(it)?'V plánu':'Do plánu'}</button></div>
+  <div class="where">${isOwn?'<span class="ownbadge">Vlastní tip</span>':''}<span class="tag" style="--c:${c.c}">${esc(c.l)}</span> ${esc(it.place||'')}${dirTxt(it)?' · na '+dirTxt(it):''}${car?` · <b>autem ${car.est?'cca ':''}${car.km} km · ${fmtMin(car.min)}</b>`:''}</div>
   ${dsc?`<p>${esc(dsc)}</p>`:it.note?'':(()=>{const wd=czKind(it.wdDesc);const t=[kd?kd[0].toUpperCase()+kd.slice(1):(CAT[it.category]?.l||''),wd&&wd.toLowerCase()!==kd.toLowerCase()?wd:''].filter(Boolean).join(' – ');return t?`<p class="mut small">${esc(t)}</p>`:''})()}
-  ${why?`<p class="why"><b>Proč sem:</b> ${esc(why)}</p>`:''}
+  
   ${it.note?`<p class="tip"><b>Poznámka:</b> ${esc(it.note)}</p>`:''}
   ${meta.length?`<dl class="meta">${meta.map(m=>`<div><dt>${m[0]}</dt><dd>${esc(m[1])}</dd></div>`).join('')}</dl>`:''}
-  <p class="small"><span class="wxi ${it.indoor?'in':''}">${it.indoor?'I za deště':'Za hezkého počasí'}</span>${h&&h.kids?' · <b>vhodné pro děti</b>':''}${h&&h.stroller?' · pravděpodobně i s kočárkem':''}</p>
+  <p class="small"><span class="wxi ${it.indoor?'in':''}">${it.indoor?'i za deště':'za hezkého počasí'}</span>${h&&h.kids?' · <b>vhodné pro děti</b>':''}${h&&h.stroller?' · pravděpodobně i s kočárkem':''}</p>
   ${dsc&&it.descSrc?`<span class="src">Popis: ${esc(it.descSrc)}</span>`:''}${it.src==='google'?`<span class="src">Údaje: Google Maps${it.img&&it.img.includes('places.googleapis.com')&&it.gphotoBy?' · Foto: '+esc(it.gphotoBy):''}</span>`:''}
   <div class="links"><a href="${gm}" target="_blank" rel="noopener">Navigovat</a><a href="${mz}" target="_blank" rel="noopener">Mapy.cz</a>${safeUrl(it.gmaps)?`<a href="${esc(it.gmaps)}" target="_blank" rel="noopener">Google Maps</a>`:''}<a href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Další fotky</a>${safeUrl(it.wiki)?`<a href="${esc(it.wiki)}" target="_blank" rel="noopener">Wikipedie</a>`:''}${safeUrl(it.web)?`<a href="${esc(it.web)}" target="_blank" rel="noopener">Web</a>`:''}${it.osm?`<a href="https://${it.category==='turistika'?'hiking.waymarkedtrails.org/#route?id='+it.osm.split('/')[1]:'www.openstreetmap.org/'+it.osm}" target="_blank" rel="noopener">${it.category==='turistika'?'Trasa na mapě':'OSM'}</a>`:''}</div>
   </div></article>`}
@@ -601,7 +597,7 @@ function render(){const v=visible(),S=R();
  $('grid').querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{const ph=b.closest('.card').querySelector('.photo');const cur=ph.style.backgroundImage;ph.style.backgroundImage=b.style.backgroundImage;b.style.backgroundImage=cur});
  $('moreBtn').hidden=!(S.shown<S.items.length);$('moreBtn').textContent=`Ukázat další (${S.items.length-S.shown})`;
  drawMarkers();renderFavs();renderOwn();$('hint').hidden=!v.length;$('favCount').textContent=favs.length;flowState()}
-function flowState(){const S=R();$('navFav').textContent=favs.length?`${favs.length} vybráno`:'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',!!EV?.items?.length);document.querySelector('.fs[data-step="3"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="4"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
+function flowState(){const S=R();$('navFav').textContent=favs.length?String(favs.length):'';document.querySelector('.fs[data-step="1"]').classList.toggle('done',!!S.items.length);document.querySelector('.fs[data-step="2"]').classList.toggle('done',!!EV?.items?.length);document.querySelector('.fs[data-step="3"]').classList.toggle('done',favs.length>0);document.querySelector('.fs[data-step="4"]').classList.toggle('done',planDays.length>0);$('export').hidden=!(planDays.length||favs.length||own.length)}
 $('sort').onchange=render;
 $('moreBtn').onclick=async()=>{const S=R();const from=S.shown;S.shown=Math.min(S.items.length,S.shown+(+$('count').value));render();await enrich(S.items.slice(from,S.shown));store.set('res-'+mode,{...S,items:S.items.map(mode==='hike'?(x=>x):slim)});render()};
 
@@ -751,9 +747,9 @@ async function placeNames(items){await pool(items.filter(it=>!it.place&&Number.i
 async function enrich(items){if(!items.length)return;setStatus('Počítáme, jak daleko to máte autem…',false,.75);await osrmTable(items);setStatus('Doplňujeme popisy míst…',false,.88);await Promise.all([wiki(items),placeNames(items.slice(0,40))]);setStatus('Vybíráme ty nejhezčí fotky…',false,.95);for(const it of items)if(!it.img&&it.imgTag)it.img=it.imgTag;await photos(items);setStatus('',false,null)}
 
 // ---------- hezké čekání ----------
-const LD={trips:['Prosíme o chvilku strpení, hledáme pro vás to nejlepší z okolí…','Procházíme hrady, vyhlídky a skryté poklady v okolí…','Ptáme se místních, kam se vyplatí vyrazit…','Vybíráme ty nejhezčí fotky…','Počítáme, jak daleko to máte autem…','Dohledáváme dobré místní podniky…','Ještě chvilku, ladíme poslední detaily…'],
- hike:['Prosíme o chvilku strpení, hledáme ty nejkrásnější trasy…','Mapujeme stezky, vrcholy a vyhlídky…','Měříme kilometry a převýšení…','Zjišťujeme, které trasy jsou okruhy…','Ještě chvilku, šněrujeme boty…'],
- plan:['Skládáme váš plán na míru…','Hlídáme počasí, ať jste venku za hezka…','Počítáme trasy autem mezi zastávkami…','Hledáme, kde se cestou dobře najíst…','Dolaďujeme časy, ať nikam nespěcháte…']};
+const LD={trips:['Hledám místa v okolí…','Načítám hodnocení a fotky…','Počítám cestu autem…'],
+ hike:['Hledám trasy v okolí…','Počítám délku a převýšení…'],
+ plan:['Skládám plán…','Počítám trasy mezi zastávkami…','Hledám, kde se cestou najíst…']};
 const ldTimers={};
 function ldStart(id,textId,kind){const el=$(id),tx=$(textId);el.hidden=false;let k=0;tx.textContent=LD[kind][0];clearInterval(ldTimers[id]);
  ldTimers[id]=setInterval(()=>{k=(k+1)%LD[kind].length;tx.style.opacity=0;setTimeout(()=>{tx.textContent=LD[kind][k];tx.style.opacity=1},350)},3200)}
@@ -943,7 +939,7 @@ async function loadEvents(force){const box=$('evList');if(!box)return;const date
  EV={key,items:parts.flat().concat(aiCached())};store.set('events',EV);evBusy=false;renderEvents();try{renderPlan()}catch(e){}}
 const EVT={koncert:['Koncert','#2b5d8a'],sport:['Sport','#3d7a3a'],ohnostroj:['Ohňostroj','#C0392B'],pruvod:['Průvod','#7a3e9d'],slavnost:['Slavnost','#234236'],svatek:['Svátek','#D2232A'],trh:['Trh','#1F5FA8'],vanoce:['Vánoční trh','#8A6A2E'],festival:['Festival / akce','#5b4a9a']};
 function evShort(d){const x=new Date(d+'T12:00');return x.toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric'})}
-function evCard(e,idx){const t=EVT[e.type]||EVT.festival;return `<article class="ev"><span class="evtag" style="background:${t[1]}">${t[0]}${e.src==='ai'?' · Z webu':''}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}${e.far?'<p class="evfar">Dál od ubytování, ale stojí za výlet.</p>':''}
+function evCard(e,idx){const t=EVT[e.type]||EVT.festival;return `<article class="ev" style="--c:${t[1]}"><span class="evtag">${t[0]}${e.src==='ai'?' (z webu)':''}</span><h3>${esc(e.title)}</h3>${e.sub?`<p class="small mut">${esc(e.sub)}</p>`:''}<p>${esc(e.note)}</p>${e.place||e.air?`<p class="small mut">${esc(e.place||'')}${e.air?` · ${Math.round(e.air)} km od ubytování`:''}</p>`:''}
   <div class="evdates"><span class="small mut">${e.fuzzy?'Termín':'Kdy'}:</span>${e.dates.slice(0,10).map(d=>`<button type="button" class="evd${fixed.some(f=>f.day===dayOf(d)&&f.text===e.title)?' on':''}" data-ev="${idx}" data-date="${d}" title="Přidat do vlastního programu na tento den">${esc(evShort(d))}${e.time?' '+esc(e.time):''} <b>+</b></button>`).join('')}${e.dates.length>10?`<span class="small mut">a dalších ${e.dates.length-10}</span>`:''}</div>
   ${safeUrl(e.link)?`<a class="small" href="${esc(e.link)}" target="_blank" rel="noopener">Více informací</a>`:''}</article>`}
 function renderEvents(){const box=$('evList');if(!box)return;const it=EV?.items||[];renderEvSearch();
