@@ -236,3 +236,6 @@ a{color:var(--sea)}
 /* výlety a zážitky: hlavička jako výřez z mapy (turistika má vrstevnice) */
 .top.tmap{background:var(--map) url(mapbg.svg?v=1) right center/auto 100% no-repeat}
 @media (max-width:640px){.top.tmap{background-size:auto 100%;background-position:70% center}}
+[hidden]{display:none!important}
+.prop .pram{color:#A86F00;font-weight:600}.prop .pram.ok{color:var(--good)}
+.det .pramd{border-left-color:#E8B400}.det .pramd.ok{border-left-color:var(--good)}

@@ -161,6 +161,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     
    </div>
    <label class="row" style="font-weight:600"><input type="checkbox" id="kids" style="width:22px;height:22px;accent-color:var(--acc)"> Jdou s námi děti</label>
+   <label class="row" id="pramRow" style="font-weight:600"><input type="checkbox" id="pram" style="width:22px;height:22px;accent-color:var(--acc)"> Jedeme s kočárkem</label>
    <button class="go" id="goBtn" type="submit">Navrhnout trasy</button>
    <div id="load" hidden><div class="loadbar"><i></i></div></div>
    <p class="status" id="status" aria-live="polite"></p>
@@ -196,7 +197,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
  </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<link rel="stylesheet" href="theme.css?v=6">
+<link rel="stylesheet" href="theme.css?v=7">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>document.write('<script src="config.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -233,13 +234,17 @@ let props=[],active=-1,wx=null,wxSel=null;
 const saved=store.get('tk-last',null);
 const ACT={foot:{l:'pěšky',mapy:'foot_hiking',osm:'routed-foot',min:3,max:30,def:10},bike_road:{l:'na kole po silnici',mapy:'bike_road',osm:'routed-bike',min:15,max:120,def:40},bike_mountain:{l:'na kole terénem',mapy:'bike_mountain',osm:'routed-bike',min:10,max:80,def:25}};
 const val=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
-const opts=()=>({act:val('act'),shape:val('shape'),km:+$('len').value,hill:val('hill'),kids:$('kids').checked,diff:val('diff')||'mix'});
-{const o=store.get('tk-opts',null);if(o){for(const n of ['act','shape','hill','diff']){const r=document.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(r)r.checked=true}$('kids').checked=!!o.kids;setRange(o.km)}else setRange()}
-function setRange(km){const a=ACT[val('act')];const r=$('len');r.min=a.min;r.max=a.max;r.step=a.max>40?5:1;r.value=km&&km>=a.min&&km<=a.max?km:a.def;lenLabel()}
-function estMins(km,asc,act,kids){if(act==='foot')return(km/4.5*60+asc/400*60)*(kids?1.3:1);const v=act==='bike_road'?20:14,c=act==='bike_road'?600:450;return(km/v*60+asc/c*60)*(kids?1.25:1)}
-function lenLabel(){const o=opts();const asc={flat:5,mid:25,hill:50}[o.hill]*o.km;$('lenOut').textContent=`${o.km} km · cca ${fmtH(estMins(o.km,asc,o.act,o.kids))}`}
+const opts=()=>({act:val('act'),shape:val('shape'),km:+$('len').value,hill:val('hill'),kids:$('kids').checked,pram:val('act')==='foot'&&$('pram').checked,diff:val('diff')||'mix'});
+const sf=o=>o.kids?1.3:o.pram?1.15:1;
+function pramUI(){$('pramRow').hidden=val('act')!=='foot'}
+{const o=store.get('tk-opts',null);if(o){for(const n of ['act','shape','hill','diff']){const r=document.querySelector(`input[name="${n}"][value="${o[n]}"]`);if(r)r.checked=true}$('kids').checked=!!o.kids;$('pram').checked=!!o.pram;setRange(o.km)}else setRange();pramUI()}
+function setRange(km){const a={...ACT[val('act')]};if(val('act')==='foot'&&$('pram').checked){a.max=15;a.def=5}const r=$('len');r.min=a.min;r.max=a.max;r.step=a.max>40?5:1;r.value=km&&km>=a.min&&km<=a.max?km:a.def;lenLabel()}
+function estMins(km,asc,act,kids){if(act==='foot')return(km/4.5*60+asc/400*60)*(typeof kids==='number'?kids:kids?1.3:1);const v=act==='bike_road'?20:14,c=act==='bike_road'?600:450;return(km/v*60+asc/c*60)*(kids?1.25:1)}
+function lenLabel(){const o=opts();const asc={flat:5,mid:25,hill:50}[o.hill]*o.km;$('lenOut').textContent=`${o.km} km · cca ${fmtH(estMins(o.km,asc,o.act,sf(o)))}`}
 document.querySelectorAll('input[name="act"]').forEach(r=>r.addEventListener('change',()=>{setRange();const o=opts();if(o.diff!=='mix'){const a=ACT[o.act];$('len').value=Math.max(a.min,Math.min(a.max,kmForDiff(+o.diff,o.act,o.hill)));lenLabel()}saveOpts()}));
 ['len','kids'].forEach(k=>$(k).addEventListener('input',()=>{lenLabel();saveOpts()}));
+$('pram').addEventListener('change',()=>{setRange(+$('len').value);saveOpts()});
+document.querySelectorAll('input[name="act"]').forEach(r=>r.addEventListener('change',pramUI));
 document.querySelectorAll('input[name="hill"],input[name="shape"]').forEach(r=>r.addEventListener('change',()=>{lenLabel();saveOpts()}));
 function saveOpts(){store.set('tk-opts',opts())}
 const EFF={1:6,2:14,3:24};
@@ -371,8 +376,8 @@ const PRICE={PRICE_LEVEL_INEXPENSIVE:'€',PRICE_LEVEL_MODERATE:'€€',PRICE_L
 function openAt(per,iso,min){if(!per||!per.length||!iso)return null;const d=new Date(iso+'T12:00').getDay();
  for(const p of per){if(!p.open)continue;if(!p.close)return true;const o=p.open.day,c=p.close.day,om=(p.open.hour||0)*60+(p.open.minute||0),cm=(p.close.hour||0)*60+(p.close.minute||0);
   if(o===d&&(c===d?min>=om&&min<cm:min>=om))return true;if(c===d&&o!==d&&min<cm)return true}return false}
-async function routeOnce(pts,act){const a=ACT[act];
- if(MAPY){const s=pts[0],e=pts[pts.length-1],w=pts.slice(1,-1);const u=`https://api.mapy.com/v1/routing/route?start=${s.lng.toFixed(6)},${s.lat.toFixed(6)}&end=${e.lng.toFixed(6)},${e.lat.toFixed(6)}&routeType=${a.mapy}&lang=cs&format=geojson${w.length?'&waypoints='+encodeURIComponent(w.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')):''}&apikey=${encodeURIComponent(MAPY)}`;
+async function routeOnce(pts,act,pram){const a=ACT[act];const rt=pram?'foot_fast':a.mapy;
+ if(MAPY){const s=pts[0],e=pts[pts.length-1],w=pts.slice(1,-1);const u=`https://api.mapy.com/v1/routing/route?start=${s.lng.toFixed(6)},${s.lat.toFixed(6)}&end=${e.lng.toFixed(6)},${e.lat.toFixed(6)}&routeType=${rt}&lang=cs&format=geojson${w.length?'&waypoints='+encodeURIComponent(w.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')):''}&apikey=${encodeURIComponent(MAPY)}`;
   const j=await getJSON(u,{},25000);const g=j.geometry?.geometry||j.geometry;const co=(g?.coordinates||[]).map(c=>[c[1],c[0]]);if(co.length<2)throw new Error('route');return{km:j.length/1000,coords:co}}
  const u=`https://routing.openstreetmap.de/${a.osm}/route/v1/driving/${pts.map(p=>`${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')}?overview=full&geometries=geojson`;
  const j=await getJSON(u,{},25000);const ro=j.routes?.[0];if(!ro)throw new Error('route');return{km:ro.distance/1000,coords:ro.geometry.coordinates.map(c=>[c[1],c[0]])}}
@@ -384,7 +389,9 @@ async function elevations(pts){
 function climb(el){const s=el.map((v,i)=>(el[Math.max(0,i-1)]+v+el[Math.min(el.length-1,i+1)])/3);let up=0,dn=0;for(let i=1;i<s.length;i++){const d=s[i]-s[i-1];if(d>0)up+=d;else dn-=d}return{up:Math.round(up),dn:Math.round(dn),max:Math.round(Math.max(...el)),min:Math.round(Math.min(...el)),s}}
 function timing(samples,el,act,kids){const t=[0];for(let i=1;i<samples.length;i++){const d=samples[i].km-samples[i-1].km,dh=el[i]-el[i-1];let h;
   if(act==='foot'){const s=d>0?dh/(d*1000):0;h=d/(6*Math.exp(-3.5*Math.abs(s+0.05)))}else{const v=act==='bike_road'?20:14;h=d/v+Math.max(0,dh)/(act==='bike_road'?600:450);if(dh<0)h*=0.85}
-  t.push(t[i-1]+h*60*(kids?1.3:1))}return t}
+  t.push(t[i-1]+h*60*(typeof kids==='number'?kids:kids?1.3:1))}return t}
+// nejprudší úsek (okno aspoň 100 m) a délka úseků nad 8 %
+function grades(S,el){let maxG=0,steep=0;for(let i=0;i<S.length;i++){let j=i+1;while(j<S.length&&S[j].km-S[i].km<0.1)j++;if(j>=S.length)break;const g=Math.abs(el[j]-el[i])/((S[j].km-S[i].km)*1000)*100;if(g>maxG)maxG=g;if(g>8)steep+=S[i+1].km-S[i].km}return{maxG:Math.round(maxG),steep}}
 function diffOf(km,up,act){const e=act==='foot'?km+up/100:km/3+up/150;return e<10?1:e<20?2:3}
 const DIFF=['','Lehká','Střední','Náročná'];
 function hillFit(up,km,hill){const a=up/Math.max(1,km);const [lo,hi]={flat:[0,15],mid:[10,40],hill:[30,200]}[hill];return a<lo?(lo-a)/8:a>hi?(a-hi)/8:0}
@@ -406,6 +413,22 @@ async function pool(arr,n,fn){const r=[];let i=0;await Promise.all(Array.from({l
 function along(coords,pts,maxKm){const S=sampleRoute(coords,Math.min(500,Math.max(60,Math.round(cum(coords).slice(-1)[0]*25))));
  return pts.map(p=>{let best=1e9,km=0;for(const s of S){const d=hav(p,s);if(d<best){best=d;km=s.km}}return{...p,off:best,km}}).filter(p=>p.off<=maxKm).sort((a,b)=>a.km-b.km)}
 
+// kočárek: schody a nezpevněné cesty podél trasy (OpenStreetMap)
+const PAVED=/^(asphalt|paved|concrete|concrete:plates|paving_stones|sett|compacted|fine_gravel|chipseal|metal|wood)$/;
+async function pramCheck(list){for(const p of list){try{const S=sampleRoute(p.coords,Math.min(80,Math.max(25,Math.round(p.km*6))));
+ const poly=S.map(x=>`${x.lat.toFixed(5)},${x.lng.toFixed(5)}`).join(',');
+ const j=await overpass(`[out:json][timeout:20];(way(around:15,${poly})[highway=steps];way(around:15,${poly})[highway~"^(path|track|bridleway|footway)$"];);out tags geom;`,22000);
+ const F=sampleRoute(p.coords,Math.min(300,Math.max(60,Math.round(p.km*30))));const near=(w,m)=>(w.geometry||[]).some(g=>F.some(f=>hav(f,{lat:g.lat,lng:g.lon})<m/1000));
+ const ws=j.elements||[];const steps=ws.filter(w=>w.tags?.highway==='steps'&&near(w,10));
+ const rough=ws.filter(w=>w.tags&&w.tags.highway!=='steps'&&(w.tags.surface?!PAVED.test(w.tags.surface):(w.tags.highway==='track'?!/grade1/.test(w.tags.tracktype||''):w.tags.highway==='path'))||/grade[3-5]/.test(w.tags?.tracktype||''));
+ let rk=0;for(let i=1;i<F.length;i++){const m=F[i];if(rough.some(w=>(w.geometry||[]).some(g=>hav(m,{lat:g.lat,lng:g.lon})<0.02)))rk+=F[i].km-F[i-1].km}
+ p.pramInfo={steps:steps.length,rough:rk}}catch(e){p.pramInfo=null}}
+ list.sort((a,b)=>pramBad(a)-pramBad(b));list.forEach((p,i)=>p.id=i)}
+function pramBad(p){const q=p.pramInfo;return(q?q.steps*5+q.rough*2:1)+Math.max(0,(p.maxG||0)-6)*0.5}
+function pramTxt(p){if(!p.pram)return'';const q=p.pramInfo,parts=[];
+ if(q){parts.push(q.steps?`${q.steps}× schody na trase`:'bez schodů');parts.push(q.rough>=0.1?`nezpevněné úseky asi ${fmtKm(q.rough)} km`:'jen zpevněné cesty')}else parts.push('povrch cest se nepodařilo ověřit');
+ if(p.maxG!=null)parts.push(`nejprudší úsek ${p.maxG} %`);return parts.join(', ')}
+function pramOk(p){const q=p.pramInfo;return q&&!q.steps&&q.rough<0.5&&(p.maxG==null||p.maxG<=8)}
 function startText(){return start?(start.stay?`${start.label} (ubytování)`:start.label):''}
 async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
  if(typed&&typed!==startText()){hideSug();setStatus('Hledáme místo startu…');let it=[];try{it=await geocodeQ(typed)}catch(err){}if(!it.length){setStatus('Místo startu jsme nenašli. Zkuste ho napsat jinak, nebo klepněte do mapy.',true);return}setStart({lat:it[0].lat,lng:it[0].lng,label:it[0].label})}
@@ -416,12 +439,12 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
   const cands=[];for(const L of lens){const cs=candidates(start,hl,o,L);const real=cs.filter(x=>x.via.length),geo=cs.filter(x=>!x.via.length);for(const x of real.slice(0,3).concat(geo).slice(0,o.diff==='mix'?3:4))cands.push({...x,L})}
   if(!cands.length)throw new Error('nocand');
   setStatus(`Plánujeme ${cands.length} variant po cestách a stezkách…`);
-  const routed=(await pool(cands,4,async cd=>{let r=await routeOnce(cd.pts,o.act);if(o.shape==='outback'){r={km:r.km*2,coords:r.coords.concat(r.coords.slice(0,-1).reverse())}}return{...cd,...r}})).filter(Boolean).filter(r=>r.km>r.L*0.55&&r.km<r.L*1.6);
+  const routed=(await pool(cands,4,async cd=>{let r=await routeOnce(cd.pts,o.act,o.pram);if(o.shape==='outback'){r={km:r.km*2,coords:r.coords.concat(r.coords.slice(0,-1).reverse())}}return{...cd,...r}})).filter(Boolean).filter(r=>r.km>r.L*0.55&&r.km<r.L*1.6);
   if(!routed.length)throw new Error('noroute');
   setStatus('Počítáme převýšení…');
-  await pool(routed,2,async r=>{const S=sampleRoute(r.coords,Math.min(200,Math.max(60,Math.round(r.km*12))));let el;try{el=await elevations(S)}catch(e){await new Promise(z=>setTimeout(z,1200));try{el=await elevations(S)}catch(e2){el=S.map(()=>0);r.noEle=true}}const C=climb(el);r.samples=S;r.el=C.s;r.up=C.up;r.dn=C.dn;r.max=C.max;r.min=C.min;r.t=timing(S,C.s,o.act,o.kids);r.mins=r.t[r.t.length-1];
+  await pool(routed,2,async r=>{const S=sampleRoute(r.coords,Math.min(200,Math.max(60,Math.round(r.km*12))));let el;try{el=await elevations(S)}catch(e){await new Promise(z=>setTimeout(z,1200));try{el=await elevations(S)}catch(e2){el=S.map(()=>0);r.noEle=true}}const C=climb(el);r.samples=S;r.el=C.s;r.up=C.up;r.dn=C.dn;r.max=C.max;r.min=C.min;r.t=timing(S,C.s,o.act,sf(o));Object.assign(r,r.noEle?{maxG:null,steep:0}:grades(S,C.s));r.mins=r.t[r.t.length-1];
    r.hl=along(r.coords,hl,0.2);const seen=new Set();r.hl=r.hl.filter(h=>{const k=h.name||h.type+h.lat.toFixed(3);if(seen.has(k))return false;seen.add(k);return true});
-   r.score=r.hl.reduce((s,h)=>s+h.w*(h.km<0.6||h.km>r.km-0.6?0.3:1),0)*0.8-Math.abs(r.km-r.L)/r.L*8-(r.noEle?2:hillFit(r.up,r.km,o.hill)*3)-(o.kids&&diffOf(r.km,r.up,o.act)===3?4:0)+(r.hl.length?0:-2)});
+   r.score=r.hl.reduce((s,h)=>s+h.w*(h.km<0.6||h.km>r.km-0.6?0.3:1),0)*0.8-Math.abs(r.km-r.L)/r.L*8-(r.noEle?2:hillFit(r.up,r.km,o.pram?'flat':o.hill)*3)-(o.pram&&!r.noEle?Math.max(0,r.maxG-6)*0.8+r.steep*4:0)-(o.kids&&diffOf(r.km,r.up,o.act)===3?4:0)+(r.hl.length?0:-2)});
   for(const r of routed)r.diff=r.noEle?diffOf(r.km,r.km*20,o.act):diffOf(r.km,r.up,o.act);
   const sorted=routed.sort((a,b)=>b.score-a.score);const uniq=[];const same=(u,r)=>Math.abs(u.km-r.km)/r.km<0.06&&Math.abs((u.up||0)-(r.up||0))<40;
   const add=r=>{if(uniq.length<3&&!uniq.some(u=>u===r||same(u,r)))uniq.push(r)};
@@ -429,7 +452,8 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
   else{const want=+o.diff;sorted.filter(r=>r.diff===want).forEach(add);sorted.slice().sort((a,b)=>Math.abs(a.diff-want)-Math.abs(b.diff-want)||b.score-a.score).forEach(add)}
   const missDiff=o.diff!=='mix'&&!uniq.some(r=>r.diff===+o.diff);
   const names=new Set();for(const r of uniq){let n=routeName(r,o);if(names.has(n)){const m=r.samples[Math.floor(r.samples.length/3)];n+=` (přes ${dirName(brg(start,m)).replace(/^./,c=>c)})`}names.add(n);r._name=n}
-  props=uniq.map((r,i)=>({...r,id:i,start:{lat:start.lat,lng:start.lng,label:start.label},act:o.act,shape:o.shape,kids:o.kids,diff:r.diff,name:r._name}));
+  props=uniq.map((r,i)=>({...r,id:i,start:{lat:start.lat,lng:start.lng,label:start.label},act:o.act,shape:o.shape,kids:o.kids,pram:o.pram,diff:r.diff,name:r._name}));
+  if(o.pram){setStatus('Kontrolujeme schody a nezpevněné cesty…');await pramCheck(props)}
   setStatus('Hledáme občerstvení a vodu po cestě…');
   try{let osm=[];try{osm=await fetchFood(props)}catch(e){}const g=await gFood(props).catch(()=>null);
    const f=g?g.concat(osm.filter(o=>o.water||o.kind==='Horská chata')):osm;if(!f.length&&!g)throw new Error('food');
@@ -451,6 +475,7 @@ function renderProps(){$('propIntro').textContent=props.length?'Klepněte na ná
  $('props').innerHTML=props.map((p,i)=>`<button type="button" class="prop" data-i="${i}" aria-pressed="${i===active}"><span><span class="tag d${p.diff}">${DIFF[p.diff]}</span></span><h3>${esc(p.name)}</h3>
   <div class="stats"><span>${fmtKm(p.km)} km</span><span>↑ ${p.noEle?'?':p.up} m</span><span>${fmtH(p.mins)}</span></div>
   <span class="hl">${p.hl.length?esc(p.hl.filter(h=>h.w>=1.5).slice(0,4).map(h=>h.name||h.type).join(' · ')):'Klidná trasa bez výrazných zajímavostí'}</span>
+  ${p.pram?`<span class="hl pram${pramOk(p)?' ok':''}">Kočárek: ${esc(pramTxt(p))}</span>`:''}
   <span class="hl">${p.food==null?'':(()=>{const n=p.food.filter(f=>!f.water).length;return n?`${n}× ${p.rated?'dobře hodnocené ':''}občerstvení po cestě`:p.foodN?'Po cestě jen slabě hodnocené podniky – vezměte svačinu':'Po cestě bez občerstvení – vezměte svačinu'})()}</span></button>`).join('');
  $('props').querySelectorAll('.prop').forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
 function pick(i){active=i;$('props').querySelectorAll('.prop').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));drawRoute();renderDay();renderDetail()}
@@ -494,7 +519,7 @@ function renderDetail(){const p=props[active];const el=$('det');if(!p){el.hidden
  const wxTxt=b?`Doporučený start ${hhmm(b.h*60)}, návrat kolem ${hhmm(b.h*60+p.mins)}. Déšť nejvýš ${b.rain} %, nejvýš ${Math.round(b.hot)} °C${b.gust>45?`, nárazy větru až ${Math.round(b.gust)} km/h`:''}.`:'';
  el.innerHTML=`<p class="small mut" style="margin:0 0 6px">${esc(ACT[p.act].l[0].toUpperCase()+ACT[p.act].l.slice(1))} · ${p.shape==='outback'?'tam a zpět':'okruh'} · start ${esc(S0.label)}</p><h2>${esc(p.name)}</h2>
  <p class="kpi">${fmtKm(p.km)} km<span class="ks">${fmtH(p.mins)} ${p.act==='foot'?'chůze':'jízdy'}</span>${p.noEle?'<span class="ks">převýšení neznámé</span>':`<span class="ks">↑ ${p.up} m ↓ ${p.dn} m</span><span class="ks">nejvýš ${p.max} m</span>`}<span class="ks"><span class="tag d${p.diff}">${DIFF[p.diff]}</span></span></p>
- ${wxTxt?`<p class="hint"><b>Počasí:</b> ${esc(wxTxt)} ${wx&&wxSel!=null?`(${esc(dayName(wx.daily.time[wxSel]))})`:''}</p>`:''}${kidsWarn}
+ ${p.pram?`<p class="hint pramd${pramOk(p)?' ok':''}"><b>Kočárek:</b> ${esc(pramTxt(p))}. ${pramOk(p)?'Trasa vede po silničkách a zpevněných cestách.':'Na některých místech může být potřeba kočárek přenést nebo zvolit jinou variantu.'}</p>`:''}${wxTxt?`<p class="hint"><b>Počasí:</b> ${esc(wxTxt)} ${wx&&wxSel!=null?`(${esc(dayName(wx.daily.time[wxSel]))})`:''}</p>`:''}${kidsWarn}
  <h3 style="margin-top:18px">Mapa trasy</h3><div id="detMap" class="detmap" role="region" aria-label="Mapa trasy výletu"></div><p class="small mut">Šipky ukazují směr, čísla odpovídají rozpisu níže.</p>
  <h3 style="margin-top:18px">Výškový profil</h3>${p.noEle?'<p class="mut">Výšková data se teď nepodařilo načíst. Zkuste návrh za chvíli zopakovat.</p>':`<div class="profbox">${profileSVG(p)}</div>`}<p class="small mut">Přejeďte prstem nebo myší po profilu a místo se ukáže na mapě. K času připočtěte přestávky.</p>
  <div class="cols"><div><h3>Po trase</h3><ol class="itin">${(()=>{let no=0;return steps.map(s=>({...s,no:(s.b==='Start'||s.b==='Cíl u auta')?'':String(++no)}))})().map(s=>`<li><span class="km">km ${fmtKm(s.km)}<small>${clock(s.km)} · ${eleAt(s.km)} m</small></span><span class="ln"><i style="background:${s.c}"></i></span><span class="tx"><b>${s.no?s.no+'. ':''}${esc(s.b)}</b><span>${esc(s.s)}</span></span></li>`).join('')}</ol></div>
@@ -511,7 +536,7 @@ function buildDetMap(p,steps){if(dmap){dmap.remove();dmap=null;dHover=null}const
  let no=0;for(const st of steps){if(st.b==='Start'||st.b==='Cíl u auta')continue;const pt=S[Math.min(n-1,Math.round(st.km/S[n-1].km*(n-1)))];no++;L.marker([pt.lat,pt.lng],{icon:pinIcon(String(no),st.c)}).addTo(dmap).bindTooltip(`${no}. ${esc(st.b)} · km ${fmtKm(st.km)}`)}
  L.marker([p.coords[0][0],p.coords[0][1]],{icon:pinIcon('P','#234236')}).addTo(dmap).bindTooltip('Start a cíl u auta');
  dmap.fitBounds(line.getBounds(),{padding:[24,24]});setTimeout(()=>dmap&&dmap.invalidateSize(),60)}
-function mapyUrl(p){const S0=p.start||start;const rt=ACT[p.act].mapy;const w=p.pts.slice(1,p.shape==='outback'?undefined:-1);const end=p.shape==='outback'?S0:p.pts[p.pts.length-1];
+function mapyUrl(p){const S0=p.start||start;const rt=p.pram?'foot_fast':ACT[p.act].mapy;const w=p.pts.slice(1,p.shape==='outback'?undefined:-1);const end=p.shape==='outback'?S0:p.pts[p.pts.length-1];
  const wp=p.shape==='outback'?p.pts.slice(1):w;return`https://mapy.com/fnc/v1/route?mapset=outdoor&start=${S0.lng.toFixed(6)},${S0.lat.toFixed(6)}&end=${end.lng.toFixed(6)},${end.lat.toFixed(6)}&routeType=${rt}${wp.length?'&waypoints='+wp.map(x=>`${x.lng.toFixed(6)},${x.lat.toFixed(6)}`).join(';'):''}`}
 function gpx(p){const x=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
  const wpts=[...p.hl.filter(h=>h.w>=1).map(h=>[h,h.name||h.type,h.type]),...(p.food||[]).map(f=>[f,f.name||f.kind,f.kind])].map(([q,n,d])=>`<wpt lat="${q.lat.toFixed(6)}" lon="${q.lng.toFixed(6)}"><name>${x(n)}</name><desc>${x(d)}</desc></wpt>`).join('\n');
