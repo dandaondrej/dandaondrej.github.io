@@ -415,16 +415,17 @@ function along(coords,pts,maxKm){const S=sampleRoute(coords,Math.min(500,Math.ma
 
 // kočárek: schody a nezpevněné cesty podél trasy (OpenStreetMap)
 const PAVED=/^(asphalt|paved|concrete|concrete:plates|paving_stones|sett|compacted|fine_gravel|chipseal|metal|wood)$/;
-async function pramCheck(list){for(const p of list){try{const S=sampleRoute(p.coords,Math.min(80,Math.max(25,Math.round(p.km*6))));
- const poly=S.map(x=>`${x.lat.toFixed(5)},${x.lng.toFixed(5)}`).join(',');
- const j=await overpass(`[out:json][timeout:20];(way(around:15,${poly})[highway=steps];way(around:15,${poly})[highway~"^(path|track|bridleway|footway)$"];);out tags geom;`,22000);
- const F=sampleRoute(p.coords,Math.min(300,Math.max(60,Math.round(p.km*30))));const near=(w,m)=>(w.geometry||[]).some(g=>F.some(f=>hav(f,{lat:g.lat,lng:g.lon})<m/1000));
- const ws=j.elements||[];const steps=ws.filter(w=>w.tags?.highway==='steps'&&near(w,10));
- const rough=ws.filter(w=>w.tags&&w.tags.highway!=='steps'&&(w.tags.surface?!PAVED.test(w.tags.surface):(w.tags.highway==='track'?!/grade1/.test(w.tags.tracktype||''):w.tags.highway==='path'))||/grade[3-5]/.test(w.tags?.tracktype||''));
- let rk=0;for(let i=1;i<F.length;i++){const m=F[i];if(rough.some(w=>(w.geometry||[]).some(g=>hav(m,{lat:g.lat,lng:g.lon})<0.02)))rk+=F[i].km-F[i-1].km}
- p.pramInfo={steps:steps.length,rough:rk}}catch(e){p.pramInfo=null}}
+async function pramCheck(list){const F=list.map(p=>sampleRoute(p.coords,Math.min(300,Math.max(60,Math.round(p.km*30)))));
+ const q=list.map(p=>{const S=sampleRoute(p.coords,Math.min(70,Math.max(25,Math.round(p.km*5))));return S.map(x=>`${x.lat.toFixed(5)},${x.lng.toFixed(5)}`).join(',')});
+ let ws=null;const Q=`[out:json][timeout:25];(${q.map(poly=>`way(around:15,${poly})[highway~"^(steps|path|track|bridleway|footway)$"];`).join('')});out tags geom;`;
+ for(let k=0;k<2&&!ws;k++){try{ws=(await overpass(Q,28000)).elements||[]}catch(e){await new Promise(z=>setTimeout(z,1500))}}
+ list.forEach((p,i)=>{if(!ws){p.pramInfo=null;return}const f=F[i];const near=(w,m)=>(w.geometry||[]).some(g=>f.some(x=>hav(x,{lat:g.lat,lng:g.lon})<m/1000));
+  const steps=ws.filter(w=>w.tags?.highway==='steps'&&near(w,10));
+  const rough=ws.filter(w=>w.tags&&w.tags.highway!=='steps'&&((w.tags.surface?!PAVED.test(w.tags.surface):(w.tags.highway==='track'?!/grade1/.test(w.tags.tracktype||''):w.tags.highway==='path'))||/grade[3-5]/.test(w.tags.tracktype||'')));
+  let rk=0;for(let j=1;j<f.length;j++){const m=f[j];if(rough.some(w=>(w.geometry||[]).some(g=>hav(m,{lat:g.lat,lng:g.lon})<0.02)))rk+=f[j].km-f[j-1].km}
+  p.pramInfo={steps:steps.length,rough:rk}});
  list.sort((a,b)=>pramBad(a)-pramBad(b));list.forEach((p,i)=>p.id=i)}
-function pramBad(p){const q=p.pramInfo;return(q?q.steps*5+q.rough*2:1)+Math.max(0,(p.maxG||0)-6)*0.5}
+function pramBad(p){const q=p.pramInfo;return(q?q.steps*5+q.rough*2:3)+Math.max(0,(p.maxG||0)-6)*0.5}
 function pramTxt(p){if(!p.pram)return'';const q=p.pramInfo,parts=[];
  if(q){parts.push(q.steps?`${q.steps}× schody na trase`:'bez schodů');parts.push(q.rough>=0.1?`nezpevněné úseky asi ${fmtKm(q.rough)} km`:'jen zpevněné cesty')}else parts.push('povrch cest se nepodařilo ověřit');
  if(p.maxG!=null)parts.push(`nejprudší úsek ${p.maxG} %`);return parts.join(', ')}
@@ -435,7 +436,7 @@ async function plan(e){e?.preventDefault();const typed=$('start').value.trim();
  if(!start){setStatus('Nejdřív vyberte, odkud vyrážíte.',true);$('start').focus();return}
  const o=opts();saveOpts();$('goBtn').disabled=true;$('load').hidden=false;setStatus('Hledáme zajímavá místa v okolí…');props=[];active=-1;$('props').innerHTML='';$('det').hidden=true;lay.clearLayers();
  try{let hl=[];try{hl=await fetchHighlights(start,Math.min(o.km*0.45,25))}catch(err){setStatus('Mapa zajímavostí (OpenStreetMap) je přetížená, navrhneme trasy bez nich…')}
-  const lens=(o.diff==='mix'?[0.45,1,1.6]:[0.8,1,1.25]).map(f=>Math.max(ACT[o.act].min*0.7,o.km*f));
+  const lens=(o.pram?(o.diff==='mix'?[0.5,0.8,1.1]:[0.8,0.95,1.1]):o.diff==='mix'?[0.45,1,1.6]:[0.8,1,1.25]).map(f=>Math.max(ACT[o.act].min*0.7,o.km*f));
   const cands=[];for(const L of lens){const cs=candidates(start,hl,o,L);const real=cs.filter(x=>x.via.length),geo=cs.filter(x=>!x.via.length);for(const x of real.slice(0,3).concat(geo).slice(0,o.diff==='mix'?3:4))cands.push({...x,L})}
   if(!cands.length)throw new Error('nocand');
   setStatus(`Plánujeme ${cands.length} variant po cestách a stezkách…`);
