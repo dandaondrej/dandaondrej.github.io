@@ -131,7 +131,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
     <label for="loc">Adresa ubytování</label>
     <input type="text" id="loc" placeholder="Začněte psát, např. Rue Joseph Vernet, Avignon" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locList">
     <ul id="locList" class="sugg" role="listbox" hidden></ul>
-    <span class="small mut" id="locHint">Vyberte adresu z nabídky.</span>
+    <div class="gpsrow"><button type="button" class="gpsb" id="locGps"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span> Moje poloha</span></button><span class="small mut" id="locHint">Vyberte adresu z nabídky.</span></div>
    </div>
    <div class="row2">
     <label class="f">Délka pobytu (dny)<input type="number" id="days" min="1" max="60" value="14"></label>
@@ -401,7 +401,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600
  <p>Chcete si současný výběr nejdřív uložit do konceptů jako „<b id="clearName"></b>“?</p>
  <div class="cdbtn"><button type="button" class="go" data-act="save">Uložit a vymazat</button><button type="button" class="ghost" data-act="drop">Vymazat bez uložení</button><button type="button" class="linkbtn" data-act="cancel">Zrušit</button></div>
 </dialog>
-<link rel="stylesheet" href="theme.css?v=7">
+<link rel="stylesheet" href="theme.css?v=8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>document.write('<script src="config.js?t='+Math.floor(Date.now()/60000)+'"><\/script>')</script>
 <script>
@@ -519,6 +519,15 @@ function combo(input,list,onPick,opts={}){let sugg=[],idx=-1,timer=null,ac=null;
   else if(e.key==='Enter'&&idx>=0){e.preventDefault();pick(idx)}else if(e.key==='Escape')close()});
  input.addEventListener('blur',()=>setTimeout(close,150))}
 const showAddr=()=>{$('locHint').innerHTML=addr?'<span class="addrok">Adresa nalezena</span> · vzdálenosti a počasí se počítají od ní':'Vyberte adresu z nabídky.'};showAddr();
+// ---------- poloha zařízení (GPS) ----------
+function gpsPos(){return new Promise((ok,ko)=>{if(!navigator.geolocation){ko(new Error('Tento prohlížeč neumí zjistit polohu.'));return}
+ navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),e=>ko(new Error(e.code===1?'Přístup k poloze je zakázaný. Povolte ho v nastavení prohlížeče u této stránky.':e.code===3?'Zjištění polohy trvalo moc dlouho. Zkuste to venku nebo znovu.':'Polohu se nepodařilo zjistit. Zapněte v zařízení určování polohy.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})})}
+async function gpsName(p){try{const r=await fetch(`https://photon.komoot.io/reverse?lon=${p.lng}&lat=${p.lat}&limit=1&lang=default`);const j=await r.json();const q=j.features?.[0]?.properties;if(q){const street=[q.street,q.housenumber].filter(Boolean).join(' ');const town=q.city||q.town||q.village||q.district||'';const t=[q.name&&q.name!==street?q.name:street,town,q.country].filter(Boolean);if(t.length)return{label:t.join(', '),short:town||q.name||'',cc:(q.countrycode||'').toUpperCase()}}}catch(e){}
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&accept-language=cs&zoom=18`);const j=await r.json();if(j.display_name){const a=j.address||{};return{label:j.display_name.split(',').slice(0,3).join(',').trim(),short:a.city||a.town||a.village||'',cc:(a.country_code||'').toUpperCase()}}}catch(e){}
+ return{label:`Moje poloha (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`,short:'',cc:''}}
+async function gpsClick(btn,done){if(btn.disabled)return;const t=btn.innerHTML;btn.disabled=true;btn.lastChild.textContent=' Zjišťuji polohu…';
+ try{const p=await gpsPos();const n=await gpsName(p);done({...p,...n});toast(p.acc>200?`Poloha nalezena, ale jen přibližně (± ${Math.round(p.acc)} m).`:'Poloha nalezena.')}catch(e){toast(e.message)}finally{btn.disabled=false;btn.innerHTML=t}}
+$('locGps').addEventListener('click',e=>gpsClick(e.currentTarget,g=>{$('loc').value=g.label;addr={label:g.label,short:g.short,lat:g.lat,lng:g.lng,cc:g.cc};store.set('addr',addr);showAddr();initMap();loadWeather()}));
 combo($('loc'),$('locList'),s=>{addr={label:$('loc').value,short:s.short||s.main,lat:s.lat,lng:s.lng,cc:s.cc||''};store.set('addr',addr);showAddr();initMap();loadWeather()},{onType:()=>{if(addr&&$('loc').value!==addr.label){addr=null;store.set('addr',null);showAddr()}}});
 let ownPlace=null;
 combo($('oPlace'),$('oList'),s=>{ownPlace={lat:s.lat,lng:s.lng,label:$('oPlace').value}},{bias:()=>addr,onType:()=>{ownPlace=null}});

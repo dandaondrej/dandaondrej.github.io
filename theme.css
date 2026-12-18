@@ -239,3 +239,9 @@ a{color:var(--sea)}
 [hidden]{display:none!important}
 .prop .pram{color:#A86F00;font-weight:600}.prop .pram.ok{color:var(--good)}
 .det .pramd{border-left-color:#E8B400}.det .pramd.ok{border-left-color:var(--good)}
+/* tlačítko Moje poloha */
+.gpsrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px}
+.gpsb{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:5px;background:none;color:var(--ink);font-family:var(--head);font-weight:600;font-size:15px;cursor:pointer}
+.gpsb:hover{border-color:var(--acc);color:var(--acc)}
+.gpsb svg{color:var(--sea)}
+.gpsb:disabled{opacity:.6;cursor:progress}
