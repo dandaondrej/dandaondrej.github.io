@@ -215,7 +215,7 @@ function hav(a,b){const dLa=(b.lat-a.lat)*R2,dLo=(b.lng-a.lng)*R2,h=Math.sin(dLa
 function brg(a,b){const y=Math.sin((b.lng-a.lng)*R2)*Math.cos(b.lat*R2),x=Math.cos(a.lat*R2)*Math.sin(b.lat*R2)-Math.sin(a.lat*R2)*Math.cos(b.lat*R2)*Math.cos((b.lng-a.lng)*R2);return(Math.atan2(y,x)/R2+360)%360}
 function dest(p,b,km){const d=km/6371,t=b*R2,la=p.lat*R2,lo=p.lng*R2,la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(t)),lo2=lo+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));return{lat:la2/R2,lng:((lo2/R2+540)%360)-180}}
 const angDiff=(a,b)=>{let d=(b-a+540)%360-180;return d};
-const DIRS=['sever','northeast','east','southeast','jih','southwest','west','northwest'];
+const DIRS=['north','northeast','east','southeast','south','southwest','west','northwest'];
 const dirName=b=>DIRS[Math.round(b/45)%8];
 const fmtKm=k=>(k<10?k.toFixed(1):Math.round(k)).toString();
 const fmtH=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?`${h} h${mm?` ${mm} min`:''}`:`${mm} min`};
@@ -349,7 +349,7 @@ async function gHighlights(c,radKm){if(!GKEY)return[];const box=boxAround(c,radK
  const out=[];await Promise.all(Q.map(async([q,l,col])=>{let ps=[];try{ps=await gPlaces(q,box,15)}catch(e){return}
   for(const p of ps){if(!p.location)continue;const n=p.userRatingCount||0,rt=p.rating||0;if(/restaurant|hotel|lodging|store|parking|bar|cafe/.test(p.primaryType||''))continue;
    out.push({lat:p.location.latitude,lng:p.location.longitude,name:p.displayName?.text||'',type:p.primaryTypeDisplayName?.text||l,w:2.5+(rt>=4.5&&n>100?1:0)+(n>1000?0.5:0),c:col,ele:null,rating:rt,ratingN:n})}}));return out}
-async function wdHighlights(c,radKm){const q=`SELECT ?item ?itemLabel ?lc ?cls WHERE { SERVICE wikibase:around { ?item wdt:P625 ?lc . bd:serviceParam wikibase:center "Point(${c.lng} ${c.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${Math.min(radKm,25)}" . } ?item wdt:P31 ?cls . VALUES ?cls { wd:Q23413 wd:Q109607 wd:Q6017969 wd:Q1440300 wd:Q8502 wd:Q54050 wd:Q34038 wd:Q35509 wd:Q44613 wd:Q207694 wd:Q751876 } SERVICE wikibase:label { bd:serviceParam wikibase:language "cs,en,fr,de,it,es" . } } LIMIT 150`;
+async function wdHighlights(c,radKm){const q=`SELECT ?item ?itemLabel ?lc ?cls WHERE { SERVICE wikibase:around { ?item wdt:P625 ?lc . bd:serviceParam wikibase:center "Point(${c.lng} ${c.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${Math.min(radKm,25)}" . } ?item wdt:P31 ?cls . VALUES ?cls { wd:Q23413 wd:Q109607 wd:Q6017969 wd:Q1440300 wd:Q8502 wd:Q54050 wd:Q34038 wd:Q35509 wd:Q44613 wd:Q207694 wd:Q751876 } SERVICE wikibase:label { bd:serviceParam wikibase:language "en,cs,fr,de,it,es" . } } LIMIT 150`;
  const T={Q23413:['Castle','#8a2b2b',4],Q109607:['Ruin','#8a2b2b',3],Q6017969:['Viewpoint','#2b5d8a',3],Q1440300:['Lookout tower','#7a3e9d',4],Q8502:['Summit','#6b4f2a',3],Q54050:['Hill','#6b4f2a',2],Q34038:['Waterfall','#1f7a9a',4],Q35509:['Cave','#555',2],Q44613:['Monastery','#8a2b2b',2],Q207694:['Botanical garden','#2f7d4f',2],Q751876:['Château','#8a2b2b',3]};
  const j=await getJSON(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(q)}`,{headers:{Accept:'application/sparql-results+json'}},20000);
  return(j.results?.bindings||[]).map(b=>{const m=/Point\(([-\d.]+) ([-\d.]+)\)/.exec(b.lc?.value||'');const t=T[b.cls.value.split('/').pop()];const name=b.itemLabel?.value||'';if(!m||!t||/^Q\d+$/.test(name))return null;return{lat:+m[2],lng:+m[1],name,type:t[0],c:t[1],w:t[2]+0.5,ele:null}}).filter(Boolean)}
@@ -374,7 +374,7 @@ async function fetchFood(routes){const pts=r=>{const n=Math.min(40,r.coords.leng
 const FPRI={'Mountain hut':0,'Restaurant':1,'Pub':1,'Beer garden':1,'Café':2,'Ice cream':3,'Bakery':4,'Food':4,'Shop':5};
 const safeU=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:''}catch(e){return''}};
 function foodLinks(f){const g=safeU(f.gmaps)||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((f.name||f.kind)+' ')}${f.lat.toFixed(6)}%2C${f.lng.toFixed(6)}`;const m=`https://mapy.com/fnc/v1/showmap?mapset=outdoor&center=${f.lng.toFixed(6)},${f.lat.toFixed(6)}&zoom=17&marker=true`;const w=safeU(f.web);
- return`<span class="flinks"><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(m)}" target="_blank" rel="noopener">Mapy.cz</a>${w?`<a href="${esc(w)}" target="_blank" rel="noopener">Web</a>`:''}</span>`}
+ return`<span class="flinks"><a href="${esc(g)}" target="_blank" rel="noopener">Google Maps</a><a href="${esc(m)}" target="_blank" rel="noopener">Mapy.cz</a>${w?`<a href="${esc(w)}" target="_blank" rel="noopener">Website</a>`:''}</span>`}
 const qual=x=>x.ratingN?(x.rating*x.ratingN+4.1*25)/(x.ratingN+25):0;
 function pickFood(all,rated){const eat=all.filter(x=>!x.water&&x.name);let good,skip=0;
  if(rated){good=eat.filter(x=>x.kind==='Mountain hut'||(x.ratingN>=12&&qual(x)>=4.15));skip=eat.length-good.length;good.sort((a,b)=>(qual(b)-b.off*0.6)-(qual(a)-a.off*0.6))}
