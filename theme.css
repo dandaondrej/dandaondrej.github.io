@@ -245,3 +245,9 @@ a{color:var(--sea)}
 .gpsb:hover{border-color:var(--acc);color:var(--acc)}
 .gpsb svg{color:var(--sea)}
 .gpsb:disabled{opacity:.6;cursor:progress}
+/* přepínač jazyka */
+.langsw{position:absolute;top:14px;right:max(5vw,16px);z-index:3;display:flex;background:var(--plate);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;font-family:var(--head);font-weight:700;font-size:14px}
+.langsw a{padding:5px 11px;color:var(--ink);text-decoration:none;min-height:32px;display:flex;align-items:center}
+.langsw a+a{border-left:1.5px solid var(--ink)}
+.langsw a[aria-current]{background:var(--ink);color:var(--plate)}
+.langsw a:not([aria-current]):hover{color:var(--acc)}
